@@ -303,7 +303,7 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
           <label for="fx-eur" id="fx-eur-wrap">1 euro (€) vale<input id="fx-eur" class="num" type="number" inputmode="decimal" min="0" step="any"><span class="field-help" id="h-fx-eur"></span></label>
         </div>
         <p class="field-help" id="fx-note"></p>
-        <div class="row-actions"><button class="btn sm" id="fx-auto" type="button" hidden>Usar el valor del día</button></div>
+        <div class="row-actions" hidden><button class="btn sm" id="fx-auto" type="button">Usar el valor del día</button></div>
       </div>
       <p class="hint" id="budget-line"></p>
       <p class="warn" id="warn" hidden></p>
@@ -434,9 +434,9 @@ function applyLiveFx(){if(!state||!state.country)return;const v=liveFor();
   if(v&&!state.fxManual){state.fx=v;state.fxCountry=state.country}
   paintFxNote();if(!$('app').hidden){renderDebts();update()}}
 function paintFxNote(){if(!state)return;const v=liveFor(),el=$('fx-note');
-  if(v&&!state.fxManual){el.textContent=`Se actualiza solo. Valor del ${new Date(fxLive.date).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})}, fuente: ExchangeRate-API. Tu banco puede usar uno un poco distinto.`;$('fx-auto').hidden=true}
-  else if(v&&state.fxManual){el.textContent='Estás usando un valor que escribiste tú.';$('fx-auto').hidden=false}
-  else{el.textContent='Es un valor aproximado. Cámbialo por el que te da tu banco hoy. Lo uso para sumar tus deudas en otra moneda a tu plan.';$('fx-auto').hidden=true}}
+  if(v&&!state.fxManual){el.textContent=`Se actualiza solo. Valor del ${new Date(fxLive.date).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})}, fuente: ExchangeRate-API. Tu banco puede usar uno un poco distinto.`;$('fx-auto').parentElement.hidden=true}
+  else if(v&&state.fxManual){el.textContent='Estás usando un valor que escribiste tú.';$('fx-auto').parentElement.hidden=false}
+  else{el.textContent='Es un valor aproximado. Cámbialo por el que te da tu banco hoy. Lo uso para sumar tus deudas en otra moneda a tu plan.';$('fx-auto').parentElement.hidden=true}}
 function rnd(v){if(v<=0)return 0;const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(v))-1));return Math.round(v/p)*p}
 function makeSample(c){const f=c.f,r=c.rates;
   const mk=(name,bal,rate,min)=>{const b=rnd(bal*f);return {name,bal:b,rate,min:rnd(Math.max(min*f,b*rate/1200*1.8))}};
