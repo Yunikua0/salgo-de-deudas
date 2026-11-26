@@ -1,6 +1,17 @@
 <title>Salgo de Deudas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Planificador gratuito para salir de deudas: compara el método bola de nieve y avalancha, sin registro y sin enviar tus datos a ningún servidor.">
+<meta name="theme-color" content="#6A3FC1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236A3FC1'/%3E%3Cpath d='M14 18h36M14 30h26M14 42h14' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='45' r='6' fill='%23B89DFF'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_LA">
+<meta property="og:title" content="Salgo de Deudas">
+<meta property="og:description" content="Anota tus deudas y descubre en qué fecha quedas libre. Gratis, sin registro y para toda Latinoamérica.">
+<meta property="og:url" content="https://yunikua0.github.io/salgo-de-deudas/">
+<meta property="og:image" content="https://yunikua0.github.io/salgo-de-deudas/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -37,18 +48,12 @@ h2{font-size:1.25rem;font-weight:700}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 
 /* deudas */
-.debt-list{display:grid;gap:10px}
-.debt{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) 36px;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px dashed var(--line)}
-.debt:last-child{border-bottom:0}
-@media (max-width:560px){.debt{grid-template-columns:1fr 1fr}.debt .f-name{grid-column:1/-1}.debt .del{grid-column:2;justify-self:end}}
 label{display:grid;gap:4px;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;min-width:0}
 input{font:inherit;font-size:.95rem;text-transform:none;letter-spacing:0;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
 input.num{font-family:var(--f-num)}
 input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input.bad{border-color:var(--danger)}
 button{font:inherit;cursor:pointer;border-radius:8px}
-.del{width:36px;height:38px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:1.1rem;line-height:1}
-.del:hover{color:var(--danger);border-color:var(--danger)}
 .row-actions{display:flex;gap:10px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:transparent;color:var(--fg);padding:8px 14px;font-weight:600}
 .btn:hover{border-color:var(--fg)}
@@ -210,6 +215,11 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){.form-grid{grid-template-columns:1fr 1fr}}
 .fx-box{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px}
 .fx-title{margin:0;font-weight:700;font-family:var(--f-display)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem;margin-top:-6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .sw{display:inline-block;width:18px;height:3px;border-radius:2px}
+.legend .sw.dash{height:0;background:none;border-top:2px dashed}
+.guide a{display:inline-block;padding-block:8px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
@@ -328,6 +338,7 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
         <div class="stat"><span class="k">Total pagado</span><span class="v" id="s-total">—</span></div>
       </div>
       <div class="chart-box"><svg id="chart" viewBox="0 0 460 200" width="100%" role="img" aria-label="Saldo total mes a mes"></svg></div>
+      <div class="legend" id="legend"></div>
       <h3 style="font-size:1rem">Orden de pago</h3>
       <ol class="order" id="order"></ol>
       <h3 style="font-size:1rem">Comparación</h3>
@@ -635,6 +646,7 @@ function drawChart(a,b){
   g+=`<path d="${path(cur.series)} L${x(cur.series.length-1)} ${y(0)} L${x(0)} ${y(0)} Z" fill="${cc}" fill-opacity=".12"/>`;
   g+=`<path d="${path(other.series)}" fill="none" stroke="${oc}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>`;
   g+=`<path d="${path(cur.series)}" fill="none" stroke="${cc}" stroke-width="2.5"/>`;
+  $('legend').innerHTML=`<span><i class="sw" style="background:${cc}"></i>${cur===a?'Avalancha':'Bola de nieve'} (tu método)</span><span><i class="sw dash" style="border-color:${oc}"></i>${cur===a?'Bola de nieve':'Avalancha'}</span><span class="muted">Abajo: meses desde hoy</span>`;
   const e=cur.series.length-1;g+=`<circle cx="${x(e)}" cy="${y(0)}" r="4.5" fill="${cc}"/>`;
   svg.innerHTML=g;
 }
