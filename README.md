@@ -8,6 +8,8 @@ Planificador gratuito para salir de deudas, pensado para Latinoamérica.
 - Compara los métodos Avalancha y Bola de nieve, y te dice en qué fecha quedas libre.
 - Deudas en dólares o euros, con tipo de cambio que se actualiza solo.
 - Sin registro: los datos se guardan solo en el navegador de cada persona.
+- Se puede instalar como app y funciona sin internet.
+- Buzón de sugerencias que llega por correo (Web3Forms).
 
 ## Archivos
 
@@ -15,7 +17,11 @@ Planificador gratuito para salir de deudas, pensado para Latinoamérica.
 |---|---|
 | `src/salgo.html` | La fuente. Es la versión que se publica en Claude como Artifact. |
 | `index.html` | La página completa que sirve GitHub Pages. Se genera con `build.py`. |
-| `build.py` | Convierte `src/salgo.html` en `index.html`. |
+| `build.py` | Convierte `src/salgo.html` en `index.html` y genera `sw.js`. |
+| `src/sw.js` | Fuente del modo sin internet. `build.py` le pone la versión. |
+| `manifest.webmanifest`, `icons/` | Lo que hace que la página se pueda instalar como app. |
+| `privacidad.html` | Política de privacidad (la pide la Play Store). |
+| `play-store/` | Ícono, imágenes, textos de la ficha y `GUIA.md` para publicar en Google Play. |
 
 Después de cambiar `src/salgo.html`, ejecuta:
 

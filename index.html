@@ -19,6 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -397,7 +399,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg
     <p class="hint">Las palabras que aparecen en la página, explicadas sin rodeos.</p>
     <dl class="glossary" id="glossary"></dl>
   </section>
-  <p class="note">El cálculo usa interés mensual (tasa anual ÷ 12) sobre el saldo y supone que no agregas nuevas compras. Las fechas son estimadas; tu banco puede calcular el interés de otra forma. No es asesoría financiera.</p>
+  <p class="note">El cálculo usa interés mensual (tasa anual ÷ 12) sobre el saldo y supone que no agregas nuevas compras. Las fechas son estimadas; tu banco puede calcular el interés de otra forma. No es asesoría financiera. <a href="https://yunikua0.github.io/salgo-de-deudas/privacidad.html">Política de privacidad</a>.</p>
   </main>
 
   <section class="panel" id="buzon" aria-labelledby="h-buzon">
@@ -1084,5 +1086,6 @@ loadLiveFx();
 })();
 </script>
 
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
