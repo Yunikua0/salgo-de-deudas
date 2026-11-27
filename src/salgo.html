@@ -1010,7 +1010,7 @@ $('sug-form').addEventListener('submit',async e=>{e.preventDefault();
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
       body:JSON.stringify({access_key:W3F_KEY,subject:`Salgo de Deudas: ${type}`,from_name:'Buzón de Salgo de Deudas',tipo:type,mensaje:msg,
-        pais:state&&state.country?cty().name:'Sin elegir',...(email?{email,replyto:email}:{}),botcheck:false})});
+        'País':state&&state.country?cty().name:'Sin elegir',...(email?{email,replyto:email}:{}),botcheck:false})});
     clearTimeout(tm);const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.success)throw new Error(j.message||'rechazado');
     markSent();$('sug-form').reset();sugCount();btn.disabled=false;btn.textContent='Enviar sugerencia';
