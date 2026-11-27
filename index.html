@@ -228,6 +228,16 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .legend .sw{display:inline-block;width:18px;height:3px;border-radius:2px}
 .legend .sw.dash{height:0;background:none;border-top:2px dashed}
 .guide a{display:inline-block;padding-block:8px}
+.sug-form{display:grid;gap:14px;margin:0}
+.sug-types{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sug-types legend{font-weight:600;margin-bottom:8px;padding:0}
+.sug-type{display:inline-flex;align-items:center;gap:8px;font-weight:500;padding:10px 14px;border:1.5px solid var(--field);border-radius:10px;cursor:pointer;min-height:44px}
+.sug-type:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.sug-type input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.sug-done{display:grid;gap:8px;padding:16px;border-radius:12px;background:var(--accent-soft)}
+.sug-done p{margin:0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
@@ -238,6 +248,7 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <div class="badges"><span class="badge">Gratis</span><span class="badge">Sin registro</span><span class="badge">Tus datos no salen de tu navegador</span></div>
     <div class="top-tools">
       <p class="country-line" id="country-line" hidden>País: <strong id="country-name"></strong> · <button class="link" id="change-country">Cambiar</button></p>
+      <a class="btn sm" href="#buzon" id="sug-link">Sugerencias</a>
       <button class="btn sm" id="big-text" aria-pressed="false">Letra más grande</button>
       <button class="btn sm theme-btn" id="theme-btn"><span class="theme-ico" aria-hidden="true"></span><span id="theme-txt">Modo oscuro</span></button>
     </div>
@@ -381,6 +392,38 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   </section>
   <p class="note">El cálculo usa interés mensual (tasa anual ÷ 12) sobre el saldo y supone que no agregas nuevas compras. Las fechas son estimadas; tu banco puede calcular el interés de otra forma. No es asesoría financiera.</p>
   </main>
+
+  <section class="panel" id="buzon" aria-labelledby="h-buzon">
+    <div>
+      <h2 id="h-buzon">Buzón de sugerencias</h2>
+      <p class="hint">¿Se te ocurre algo para mejorar la página o algo no funciona? Cuéntanos. Leemos todo.</p>
+    </div>
+    <form class="sug-form" id="sug-form" novalidate>
+      <fieldset class="sug-types">
+        <legend>¿Qué nos quieres contar?</legend>
+        <label class="sug-type"><input type="radio" name="sug-type" value="Idea" checked> Una idea</label>
+        <label class="sug-type"><input type="radio" name="sug-type" value="Algo no funciona"> Algo no funciona</label>
+        <label class="sug-type"><input type="radio" name="sug-type" value="Otro"> Otra cosa</label>
+      </fieldset>
+      <label for="sug-msg">Tu mensaje
+        <textarea id="sug-msg" rows="4" maxlength="2000" aria-describedby="sug-count"></textarea>
+        <span class="field-help" id="sug-count">Escribe al menos 10 letras.</span>
+      </label>
+      <label for="sug-email">Tu correo (opcional)
+        <input id="sug-email" type="email" autocomplete="email" inputmode="email" aria-describedby="h-sug-email">
+        <span class="field-help" id="h-sug-email">Solo si quieres que te respondamos. No lo usamos para nada más.</span>
+      </label>
+      <input type="checkbox" name="botcheck" id="sug-bot" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="warn" id="sug-error" role="alert" hidden></p>
+      <div class="row-actions"><button class="btn primary" type="submit" id="sug-send">Enviar sugerencia</button></div>
+      <p class="field-help">Solo enviamos lo que escribes aquí y tu país. Tus deudas nunca salen de tu navegador.</p>
+    </form>
+    <div class="sug-done" id="sug-done" role="status" hidden>
+      <p class="d-head">¡Gracias! Recibimos tu sugerencia.</p>
+      <p class="hint">Cada mensaje nos ayuda a mejorar la página.</p>
+      <div class="row-actions"><button class="btn" type="button" id="sug-again">Enviar otra</button></div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -950,6 +993,42 @@ $('d-result').addEventListener('click',e=>{const b=e.target.closest('button');if
     $('form-ok').textContent='Revisa los datos y toca Agregar deuda.';$('debt-form').scrollIntoView({block:'start',behavior:'smooth'});
     (r.bal==null?$('f-bal'):r.min==null?$('f-min'):$('f-rate')).focus({preventScroll:true})}
 });
+/* ===== Buzón de sugerencias (Web3Forms: llega al correo del dueño) ===== */
+const W3F_KEY='';
+const PUBLIC_URL='https://yunikua0.github.io/salgo-de-deudas/';
+const SKEY='salgo-de-deudas-sug';
+function sugCount(){const n=$('sug-msg').value.trim().length;$('sug-count').textContent=n<10?'Escribe al menos 10 letras.':`${n} de 2000 letras.`}
+$('sug-msg').addEventListener('input',sugCount);
+function sentToday(){try{const d=JSON.parse(localStorage.getItem(SKEY))||{};return d.day===new Date().toDateString()?d.n:0}catch(e){return 0}}
+function markSent(){try{localStorage.setItem(SKEY,JSON.stringify({day:new Date().toDateString(),n:sentToday()+1}))}catch(e){}}
+$('sug-form').addEventListener('submit',async e=>{e.preventDefault();
+  const err=$('sug-error'),btn=$('sug-send'),msg=$('sug-msg').value.trim(),email=$('sug-email').value.trim();
+  const fail=t=>{err.hidden=false;err.textContent=t;btn.disabled=false;btn.textContent='Enviar sugerencia'};
+  err.hidden=true;
+  if(msg.length<10){$('sug-msg').classList.add('bad');$('sug-msg').focus();return fail('Tu mensaje es muy corto. Escribe al menos 10 letras.')}
+  $('sug-msg').classList.remove('bad');
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('sug-email').classList.add('bad');return fail('Ese correo no parece completo. Revísalo o déjalo vacío.')}
+  $('sug-email').classList.remove('bad');
+  if($('sug-bot').checked)return;
+  if(sentToday()>=5)return fail('Ya enviaste varias sugerencias hoy. ¡Gracias! Vuelve a intentarlo mañana.');
+  if(!W3F_KEY)return fail('El buzón todavía no está activado. Vuelve a intentarlo pronto.');
+  const type=(document.querySelector('input[name="sug-type"]:checked')||{}).value||'Otro';
+  btn.disabled=true;btn.textContent='Enviando…';
+  try{
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({access_key:W3F_KEY,subject:`Salgo de Deudas: ${type}`,from_name:'Buzón de Salgo de Deudas',tipo:type,mensaje:msg,
+        pais:state&&state.country?cty().name:'Sin elegir',...(email?{email,replyto:email}:{}),botcheck:false})});
+    clearTimeout(tm);const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.success)throw new Error(j.message||'rechazado');
+    markSent();$('sug-form').reset();sugCount();btn.disabled=false;btn.textContent='Enviar sugerencia';
+    $('sug-form').hidden=true;$('sug-done').hidden=false;$('sug-done').focus?.();
+  }catch(e){
+    const inClaude=!/github\.io$/.test(location.hostname)&&location.protocol!=='file:';
+    fail(inClaude?`Desde esta vista no se pueden enviar mensajes. Abre la página pública para enviarlo: ${PUBLIC_URL}`
+      :'No se pudo enviar. Revisa tu conexión a internet y vuelve a intentarlo. Tu mensaje sigue aquí.')}
+});
+$('sug-again').addEventListener('click',()=>{$('sug-done').hidden=true;$('sug-form').hidden=false;$('sug-msg').focus()});
 const BKEY='salgo-de-deudas-letra';
 function setBig(on){document.documentElement.classList.toggle('big',on);$('big-text').setAttribute('aria-pressed',on);
   $('big-text').textContent=on?'Letra normal':'Letra más grande';try{localStorage.setItem(BKEY,on?'1':'0')}catch(e){}}
