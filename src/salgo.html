@@ -230,6 +230,12 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sug-done{display:grid;gap:8px;padding:16px;border-radius:12px;background:var(--accent-soft)}
 .sug-done p{margin:0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg)}
+.swatches{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.sw-label{color:var(--muted);font-size:.95rem;margin-right:4px}
+.swatch{width:40px;height:40px;border-radius:50%;border:2px solid transparent;background:none;padding:4px;cursor:pointer}
+.swatch span{display:block;width:100%;height:100%;border-radius:50%;background:var(--c)}
+.swatch[aria-checked="true"]{border-color:var(--fg)}
+.swatch:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
@@ -242,6 +248,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg
       <p class="country-line" id="country-line" hidden>País: <strong id="country-name"></strong> · <button class="link" id="change-country">Cambiar</button></p>
       <a class="btn sm" href="#buzon" id="sug-link">Sugerencias</a>
       <button class="btn sm" id="big-text" aria-pressed="false">Letra más grande</button>
+      <div class="swatches" id="swatches" role="radiogroup" aria-label="Color de la página"><span class="sw-label">Color:</span></div>
       <button class="btn sm theme-btn" id="theme-btn"><span class="theme-ico" aria-hidden="true"></span><span id="theme-txt">Modo oscuro</span></button>
     </div>
   </header>
@@ -1026,6 +1033,30 @@ function setBig(on){document.documentElement.classList.toggle('big',on);$('big-t
   $('big-text').textContent=on?'Letra normal':'Letra más grande';try{localStorage.setItem(BKEY,on?'1':'0')}catch(e){}}
 try{if(localStorage.getItem(BKEY)==='1')setBig(true)}catch(e){}
 $('big-text').addEventListener('click',()=>setBig(!document.documentElement.classList.contains('big')));
+/* ===== Color de la página ===== */
+const PALETTES={
+  morado:{n:'Morado',l:['#6A3FC1','#ECE5FA','#F6F4FA'],d:['#B89DFF','#2C2247']},
+  azul:{n:'Azul',l:['#1F5FBF','#E1ECFB','#F3F6FB'],d:['#8DB8FF','#1B2A45']},
+  turquesa:{n:'Turquesa',l:['#0E7490','#DDF1F6','#F2F7F8'],d:['#5FD3EC','#15363F']},
+  verde:{n:'Verde',l:['#0B7A63','#DCEFE9','#F3F7F5'],d:['#4FD1AE','#163A31']},
+  rosa:{n:'Rosa',l:['#B0306E','#F9E3EE','#FAF4F7'],d:['#FF9BCB','#45202F']},
+  grafito:{n:'Grafito',l:['#3F4756','#E6E8EC','#F5F6F7'],d:['#C3CAD6','#2A2F38']}};
+const CKEY='salgo-de-deudas-color';
+const accentStyle=document.createElement('style');document.body.appendChild(accentStyle);
+function setAccent(k,save){if(!PALETTES[k])k='morado';const P=PALETTES[k];
+  const D=`--accent:${P.d[0]};--accent-soft:${P.d[1]}`;
+  accentStyle.textContent=k==='morado'?'':`:root{--accent:${P.l[0]};--accent-soft:${P.l[1]};--bg:${P.l[2]}}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${D}}}:root[data-theme="dark"]{${D}}`;
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',P.l[0]);
+  document.querySelectorAll('.swatch').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===k));
+  if(save){try{localStorage.setItem(CKEY,k)}catch(e){}}
+  if(typeof lastAll!=='undefined'&&lastAll)update()}
+$('swatches').insertAdjacentHTML('beforeend',Object.entries(PALETTES).map(([k,P])=>`<button type="button" class="swatch" role="radio" data-k="${k}" aria-checked="false" aria-label="${P.n}" title="${P.n}" style="--c:${P.l[0]}"><span></span></button>`).join(''));
+$('swatches').addEventListener('click',e=>{const b=e.target.closest('.swatch');if(b)setAccent(b.dataset.k,true)});
+$('swatches').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();
+  const bs=[...document.querySelectorAll('.swatch')],i=bs.findIndex(b=>b.getAttribute('aria-checked')==='true'),n=bs[(i+(/Right|Down/.test(e.key)?1:-1)+bs.length)%bs.length];
+  setAccent(n.dataset.k,true);n.focus()});
+let savedAccent='morado';try{savedAccent=localStorage.getItem(CKEY)||'morado'}catch(e){}
+setAccent(savedAccent,false);
 const TKEY='salgo-de-deudas-tema',root=document.documentElement,mq=window.matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
 function paintThemeBtn(){const d=isDark();$('theme-txt').textContent=d?'Modo claro':'Modo oscuro';$('theme-btn').setAttribute('aria-label',d?'Cambiar a modo claro':'Cambiar a modo oscuro')}
