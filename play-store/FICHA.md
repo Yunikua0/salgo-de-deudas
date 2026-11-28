@@ -24,6 +24,8 @@ AHORRA PARA TUS METAS
 • Registra lo que guardas cada mes, quincena o semana, depósitos extra y retiros.
 • La app te dice en qué fecha llegas a tu meta y cuánto necesitas guardar para llegar a tiempo.
 • Si tu cuenta de ahorro paga interés, lo incluye en el cálculo.
+• Escribe tu meta con tus palabras: "Quiero juntar 50,000 para un viaje en diciembre".
+• Cuando terminas de pagar una deuda, te ayuda a ahorrar lo que antes pagabas.
 
 HECHA PARA LATINOAMÉRICA
 Elige tu país y la app usa tu moneda, los nombres que tu banco le da a las tasas (CAT, TEA, CAE, TNA, E.A.) y ejemplos de tiendas que conoces.

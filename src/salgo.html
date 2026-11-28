@@ -245,6 +245,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg
 .goal .proj{margin:0;font-size:1rem}
 .goal .proj .ok{font-weight:600}
 .hist .plus{color:var(--accent)}
+.sav-from{border-color:var(--accent);background:var(--accent-soft)}
+#freed{border-color:var(--accent)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
@@ -318,6 +320,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg
       <div class="sample-bar" id="sample-bar" hidden><span>Estás viendo datos de ejemplo.</span><button class="link" id="sample-clear">Borrar el ejemplo</button></div>
       <p class="hint" id="pay-help" hidden>Cada vez que pagues, toca <strong>Pagar</strong> o <strong>Abono extra</strong> y el saldo se va rebajando. Si la deuda cobra intereses, revisa de vez en cuando tu estado de cuenta y corrige el saldo con <strong>Editar</strong>.</p>
       <p class="copy-status" id="list-ok" role="status"></p>
+      <div class="d-result" id="freed" role="status" hidden></div>
       <ul class="debt-cards" id="debts"></ul>
       <p class="paid-line" id="paid-line" hidden></p>
       <div class="empty" id="empty" hidden>
@@ -406,6 +409,17 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg
       <p class="hint">Ponte una meta, anota cuánto vas a guardar y registra cada vez que ahorres. Te digo en qué fecha la alcanzas.</p>
     </div>
     <div class="stats sav-summary" id="sav-summary" hidden></div>
+    <div class="d-result sav-from" id="sav-from" role="status" hidden></div>
+    <div class="deduce" id="sdeduce">
+      <label for="sd-text" class="deduce-title">Cuéntame tu meta con tus palabras</label>
+      <p class="field-help" id="sd-help">Dime para qué ahorras, cuánto quieres juntar y cuánto puedes guardar. Yo saco los números y tú confirmas.</p>
+      <textarea id="sd-text" rows="3" aria-describedby="sd-help"></textarea>
+      <p class="field-help">Ejemplos (toca uno para probarlo):</p>
+      <div class="chips" id="sd-examples"></div>
+      <div class="row-actions"><button class="btn primary" id="sd-go" type="button">Entender mi meta</button></div>
+      <div class="d-result" id="sd-result" role="status" hidden></div>
+    </div>
+    <p class="or-sep">o llena los datos tú mismo</p>
     <form class="add-form" id="sav-form" novalidate>
       <p class="form-title" id="sav-form-title">Nueva meta de ahorro</p>
       <p class="field-help">Ideas (toca una):</p>
@@ -602,7 +616,7 @@ function applyCountry(){
     ['Rendimiento','Lo que te paga el banco o la cooperativa por tener tu dinero ahorrado. Se mide como un porcentaje al año.'],
     ['Interés compuesto','Cuando tus ahorros generan rendimiento y ese rendimiento también genera más. Mientras más tiempo ahorras, más crece.']
   ];
-  setPlaceholders();exampleChips();
+  setPlaceholders();exampleChips();savExamples();
   $('f-cur').innerHTML=`<option value="L">${c.curName} (${c.sym})</option>`+(c.usdLocal?'':'<option value="USD">Dólares (US$)</option>')+'<option value="EUR">Euros (€)</option>';
   $('s-cur').innerHTML=$('f-cur').innerHTML;
   $('h-fx-usd').textContent=`en ${c.curName.toLowerCase()} (${c.sym})`;$('h-fx-eur').textContent=`en ${c.curName.toLowerCase()} (${c.sym})`;
@@ -648,7 +662,7 @@ function renderDebts(){
         <p class="prog-txt">${done?`<strong class="ok">¡Liquidada!</strong> Pagaste ${mIn(d.orig,d)} en total.`:`Te faltan <strong class="num">${mIn(d.bal,d)}</strong> de ${mIn(d.orig,d)} · ${Math.floor(pct)}% pagado`}</p></div>
       ${low?'<span class="tag-warn">El pago mínimo no cubre los intereses del mes</span>':''}
       <div class="pay-row">
-        ${done?'':`<button class="btn sm primary" data-pay="${i}">Pagar ${mIn(minPay,d)}</button><button class="btn sm" data-extra="${i}" aria-expanded="${extraFor===i}">Abono extra</button>`}
+        ${done?(d.toSaving?'<span class="ok">Lo que pagabas ya va a tus ahorros.</span>':`<button class="btn sm primary" data-tosave="${i}">Ahorrar lo que pagabas</button>`):`<button class="btn sm primary" data-pay="${i}">Pagar ${mIn(minPay,d)}</button><button class="btn sm" data-extra="${i}" aria-expanded="${extraFor===i}">Abono extra</button>`}
         ${d.payments.length?`<button class="btn sm ghost" data-hist="${i}" aria-expanded="${openHist.has(i)}">${openHist.has(i)?'Ocultar historial':'Historial'} (${d.payments.length})</button>`:''}
       </div>
       ${extraFor===i&&!done?`<form class="extra-form" data-extraform="${i}" novalidate><label for="x${i}">Monto del abono extra<input id="x${i}" class="num" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej. ${rnd(d.min)||100}"></label><button class="btn sm primary" type="submit">Registrar abono</button><button class="btn sm" type="button" data-xcancel="1">Cancelar</button></form>`:''}
@@ -666,7 +680,7 @@ function pay(i,amt,type){const d=state.debts[i];amt=Math.min(amt,d.bal);if(!(amt
   d.bal=Math.max(0,Math.round((d.bal-amt)*100)/100);
   d.payments.push({date:new Date().toISOString(),amount:amt,type,after:d.bal});
   extraFor=-1;
-  $('list-ok').textContent=d.bal<=0?`¡Liquidaste ${d.name}! Una deuda menos.`:`Registrado: ${mIn(amt,d)} a ${d.name}. Te faltan ${mIn(d.bal,d)}.`;
+  $('list-ok').textContent=d.bal<=0?`¡Liquidaste ${d.name}! Una deuda menos.`:`Registrado: ${mIn(amt,d)} a ${d.name}. Te faltan ${mIn(d.bal,d)}.`;showFreed(i);
   renderDebts();update()}
 function setPlaceholders(){const c=cty(),f=c.f,b=rnd(3200*f);
   $('f-name').placeholder='Ej. '+c.stores[0];$('f-bal').placeholder='Ej. '+b;$('f-rate').placeholder='Ej. '+c.rates[0];
@@ -694,6 +708,8 @@ $('debt-form').addEventListener('submit',e=>{e.preventDefault();
 $('form-cancel').addEventListener('click',()=>{resetForm();$('form-ok').textContent='';renderDebts()});
 $('debts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   const D=b.dataset;
+  if(D.tosave!==undefined)return startFreed(+D.tosave);
+  if(D.undo!==undefined||D.del!==undefined)$('freed').hidden=true;
   if(D.edit!==undefined)return startEdit(+D.edit);
   if(D.pay!==undefined){const i=+D.pay;return pay(i,Math.min(state.debts[i].min,state.debts[i].bal),'min')}
   if(D.extra!==undefined){const i=+D.extra;extraFor=extraFor===i?-1:i;renderDebts();const x=$('x'+i);if(x)x.focus();return}
@@ -1154,7 +1170,8 @@ $('sav-form').addEventListener('submit',e=>{e.preventDefault();
   if(miss.length){$('sav-error').hidden=false;$('sav-error').textContent='Revisa '+miss.join(', ').replace(/, ([^,]*)$/,' y $1')+'.';return}
   let msg;
   if(gEditing>=0){const g=state.savings[gEditing];Object.assign(g,{name:name||g.name,target,saved,amt,rate,date,freq,cur});msg='Cambios guardados.'}
-  else{const g={name:name||'Mi ahorro',target,saved,amt,rate,date,freq,cur,moves:[]};state.savings.push(g);msg=`Creaste la meta: ${g.name}.`}
+  else{const g={name:name||'Mi ahorro',target,saved,amt,rate,date,freq,cur,moves:[]};state.savings.push(g);msg=`Creaste la meta: ${g.name}.`;
+    if(freedFrom>=0&&state.debts[freedFrom]){state.debts[freedFrom].toSaving=true;msg+=' Ahí va lo que antes pagabas.';freedFrom=-1;$('sav-from').hidden=true;renderDebts()}}
   gReset();$('sav-ok').textContent=msg;renderGoals();
 });
 $('sav-cancel').addEventListener('click',()=>{gReset();$('sav-ok').textContent='';renderGoals()});
@@ -1178,6 +1195,113 @@ $('goals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('goals').addEventListener('submit',e=>{const f=e.target.closest('[data-gform]');if(!f)return;e.preventDefault();
   const i=+f.dataset.gform,inp=f.querySelector('input'),v=parseFloat(inp.value);if(!(v>0)){inp.classList.add('bad');inp.focus();return}
   gMove(i,v,gAction&&gAction.type==='retiro'?'retiro':'extra')});
+/* ===== Deuda liquidada -> ahorro ===== */
+let freedFrom=-1;
+function showFreed(i){const d=state.debts[i],f=$('freed');if(!d||d.bal>0.005||d.toSaving){f.hidden=true;return}
+  f.hidden=false;f.innerHTML=`<p class="d-head">¡Una deuda menos!</p><p style="margin:0">Ya no tienes que pagar ${mIn(d.min,d)} ${freqWord(d)} de ${escapeHtml(d.name)}. Si sigues apartando ese dinero, pero para ti, ahorras sin sentir que gastas más.</p>
+    <div class="row-actions"><button class="btn sm primary" type="button" data-freedgo="${i}">Sí, quiero ahorrarlo</button><button class="btn sm ghost" type="button" data-freedno="1">Ahora no</button></div>`}
+$('freed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.freedgo!==undefined){$('freed').hidden=true;startFreed(+b.dataset.freedgo)}
+  if(b.dataset.freedno!==undefined)$('freed').hidden=true});
+function freedMonthly(d){return d.min*perMonth(d)*rateOf(d)}
+function startFreed(i){const d=norm(state.debts[i]);freedFrom=i;showTab('ahorros',true);const mon=freedMonthly(d);
+  const open=state.savings.map((g,k)=>[gNorm(g),k]).filter(([g])=>g.saved<g.target-0.005);
+  const box=$('sav-from');box.hidden=false;
+  box.innerHTML=`<p class="d-head">Ya no pagas ${escapeHtml(d.name)}: tienes ${money(mon)} libres al mes.</p>
+    <p style="margin:0">${open.length?'Súmalo a una meta que ya tienes, o crea una nueva: ya llené el formulario de abajo por ti.':'Crea una meta nueva para ese dinero: ya llené el formulario de abajo por ti. Solo falta decir para qué ahorras y cuánto quieres juntar.'}</p>
+    ${open.length?`<div class="row-actions">${open.map(([g,k])=>`<button class="btn sm primary" type="button" data-addto="${k}">Sumar a ${escapeHtml(g.name)}</button>`).join('')}</div>`:''}
+    <div class="row-actions"><button class="btn sm ghost" type="button" data-fromclose="1">Ahora no</button></div>`;
+  gReset();$('s-amt').value=Math.round(d.min*100)/100;$('s-freq').value=d.freq==='q'?'q':'m';$('s-cur').value=curOf(d);
+  box.scrollIntoView({block:'start',behavior:'smooth'});$('s-name').focus({preventScroll:true})}
+$('sav-from').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fromclose!==undefined){$('sav-from').hidden=true;freedFrom=-1;gReset();return}
+  if(b.dataset.addto!==undefined&&freedFrom>=0){const g=state.savings[+b.dataset.addto],d=state.debts[freedFrom];
+    const per=Math.round(freedMonthly(d)/rateOf(g)/perMonth(g)*100)/100;g.amt=Math.round((g.amt+per)*100)/100;d.toSaving=true;freedFrom=-1;
+    $('sav-from').hidden=true;gReset();$('sav-ok').textContent=`Listo: ahora guardas ${mIn(g.amt,g)} ${freqWord(g)} para ${g.name} (${mIn(per,g)} más).`;renderGoals();renderDebts()}});
+
+/* ===== Deductor de metas de ahorro ===== */
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const SAV_KW=[['emergencia','Fondo de emergencia'],['imprevisto','Fondo de emergencia'],['viaje','Viaje'],['vacacion','Vacaciones'],['navidad','Navidad'],['universidad','Universidad'],['estudio','Estudios'],['colegio','Colegio'],['inscripcion','Inscripción'],['carro','Carro'],['coche','Carro'],['auto\\b','Carro'],['moto','Moto'],['inicial','Inicial de la casa'],['casa','Casa propia'],['celular','Celular nuevo'],['telefono','Celular nuevo'],['iphone','Celular nuevo'],['boda','Boda'],['negocio','Negocio'],['computadora','Computadora'],['laptop','Laptop'],['cumpleano','Cumpleaños'],['regalo','Regalo'],['bebe','Bebé'],['retiro','Retiro'],['jubilacion','Retiro']];
+function ymOf(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+function deduceSaving(raw){
+  const orig=raw.trim(),low=orig.toLowerCase(),f0=fold(orig),notes=[];
+  let name=null;
+  for(const [k,v] of SAV_KW){if(new RegExp('\\b'+k).test(f0)){name=v;break}}
+  if(!name){const mp=f0.match(/\bpara\s+(?:(?:un|una|unos|unas|el|la|los|las|mi|mis)\s+)?([a-zñ]+(?:\s+(?!en\b|de\b|a\b|y\b|con\b|que\b|para\b|al\b|del\b|el\b|la\b|cada\b|antes\b|dentro\b|puedo\b|ya\b)[a-zñ]+){0,2})/);
+    if(mp&&!MESES.includes(mp[1].split(' ')[0])&&!/^(fin|finales|el|la)$/.test(mp[1].split(' ')[0])){const st=mp.index+mp[0].length-mp[1].length;const nm=low.slice(st,st+mp[1].length);name=nm.charAt(0).toUpperCase()+nm.slice(1)}}
+  let t=f0.replace(/([;:!?¡¿()"])/g,' $1 ').replace(/,(?!\d)/g,' , ').replace(/\.(?!\d)/g,' . ').replace(/\s+/g,' ');
+  t=' '+joinSpacedThousands(wordsToDigits(cleanTypos(t)))+' ';
+  let cur='L';
+  if(/(dolares|dolar\b|\busd\b|us\$|\bverdes\b)/.test(t)&&!cty().usdLocal){cur='USD';notes.push('La tomé en dólares (US$).')}
+  else if(/(\beuros?\b|\beur\b|€)/.test(t)){cur='EUR';notes.push('La tomé en euros (€).')}
+  const fm=v=>mIn(v,{cur});
+  // fecha
+  const now=new Date();let date=null;const skip=[];
+  const md=/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b(?:\s+(?:de|del)?\s*(\d{4}))?/.exec(t);
+  if(md){const mi=md[1]==='setiembre'?8:MESES.indexOf(md[1]);let y=md[2]?+md[2]:now.getFullYear();if(!md[2]&&mi<=now.getMonth())y++;date=`${y}-${String(mi+1).padStart(2,'0')}`;skip.push([md.index,md.index+md[0].length])}
+  else{const mn=/\b(?:en|dentro de|para dentro de)\s+(\d+)\s+(meses|mes|anos|ano)\b/.exec(t);
+    if(mn){const k=+mn[1]*(/^ano/.test(mn[2])?12:1);date=ymOf(new Date(now.getFullYear(),now.getMonth()+k,1));skip.push([mn.index,mn.index+mn[0].length])}
+    else if(/fin(ales)? de(l)? ano/.test(t)){date=`${now.getMonth()===11?now.getFullYear()+1:now.getFullYear()}-12`}
+    else if(/(proximo|siguiente) ano/.test(t)){date=`${now.getFullYear()+1}-12`;notes.push('Tomé "el próximo año" como diciembre del próximo año.')}}
+  // rendimiento
+  let rate=0;const mr=/(\d+(?:[.,]\d+)?)\s*%/.exec(t);
+  if(mr){rate=parseFloat(mr[1].replace(',','.'));skip.push([mr.index,mr.index+mr[0].length]);notes.push(`Tomé el ${rate.toLocaleString(loc())}% como rendimiento anual de tu cuenta de ahorro.`)}
+  // montos
+  const amtRe=/(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d{1,2})(?!\d))?(?:\s*(mil|k|millones|millon|mm)\b)?/g;let m;const tg=[],per=[],have=[];
+  while((m=amtRe.exec(t))){const st=m.index,en=st+m[0].length;if(skip.some(([a,b])=>st>=a&&st<b))continue;
+    const after=t.slice(en,en+40),before=t.slice(Math.max(0,st-40),st);
+    if(/^\s*(%|meses|mes|anos|ano|semanas|quincenas|dias)\b/.test(after))continue;
+    let v=parseFloat(m[1].replace(/[.,](?=\d{3}(\D|$))/g,''))+(m[2]?parseFloat('0.'+m[2]):0);if(m[3])v*=/^mil|^k/.test(m[3])?1e3:1e6;
+    const fa=after.match(/^\s*(?:pesos|soles|dolares|colones|quetzales|lempiras|bolivianos|guaranies|cordobas|euros|lucas|varos)?\s*(mensual(es)?|al mes|cada mes|por mes|quincenal(es)?|a la quincena|cada quincena|por quincena|semanal(es)?|a la semana|cada semana|por semana)/);
+    const haveB=/(ya\s+(tengo|llevo|junte|ahorre|guarde|reuni)|tengo\s+(ahorrad[oa]s?|guardad[oa]s?)|llevo(\s+ahorrad[oa]s?)?|tengo)\s*(como|unos|unas)?\s*\$?\s*$/.test(before);
+    const perB=/(puedo\s+(guardar|ahorrar|apartar|poner|meter|depositar)|ahorr(o|are|ando)|guard(o|are|ando)|apart(o|are|ando)|pong(o)|met(o|er)|deposit(o|ar|are))\s*(como|unos|unas)?\s*\$?\s*$/.test(before);
+    const fs=(fa&&fa[1])||'';
+    if(haveB&&!fa)have.push(v);else if(fa||perB)per.push({v,freq:/quincen/.test(fs)?'q':/seman/.test(fs)?'s':'m'});else tg.push(v)}
+  let target=tg.length?Math.max(...tg):null,amt=per.length?per[0].v:null,freq=per.length?per[0].freq:'m',saved=have.reduce((a,v)=>a+v,0);
+  if(amt==null&&tg.length>=2){const so=[...tg].sort((a,b)=>b-a);target=so[0];amt=so[1];notes.push(`Supuse que quieres juntar ${fm(target)} y guardar ${fm(amt)} al mes. Si no es así, toca Corregir.`)}
+  if(amt==null&&target!=null&&date){const nd=gNeeded({target,saved,rate,date,freq:'m'});if(nd&&!nd.late){amt=Math.ceil(nd.per);notes.push(`Para llegar a tiempo necesitas guardar ${fm(amt)} al mes. Lo puse así.`)}}
+  if(target==null&&amt!=null&&date){const n=monthsUntil(date);if(n>0){target=Math.round(saved+amt*perMonth({freq})*n);notes.push(`No dijiste cuánto quieres juntar. Guardando ${fm(amt)} ${freqWord({freq})} hasta entonces juntas unos ${fm(target)}.`)}}
+  if(saved>0)notes.push(`Anoté que ya tienes ${fm(saved)}.`);
+  if(!tg.length&&!per.length&&!have.length&&!date)return {empty:true};
+  return {name:name||'',target,saved,amt,freq,cur,date,rate,notes};
+}
+let lastSav=null;
+function renderSavDeduce(r){const box=$('sd-result');box.hidden=false;
+  if(r.empty){lastSav=null;const n=v=>rnd(v*cty().f).toLocaleString(loc());
+    box.innerHTML=`<p class="d-head">No logré encontrar números en lo que escribiste.</p><p style="margin:0">Intenta contarme estas cosas, en el orden que quieras:</p>
+      <ol class="d-notes" style="color:var(--fg)"><li>Para qué ahorras.</li><li>Cuánto quieres juntar.</li><li>Cuánto puedes guardar cada mes (o cada quincena).</li><li>Si tienes una fecha límite.</li></ol>
+      <p class="hint" style="margin:0">Por ejemplo: "Quiero juntar ${n(20000)} para Navidad y puedo guardar ${n(2000)} al mes".</p>
+      <div class="row-actions"><button class="btn" type="button" id="sd-form">Prefiero llenar el formulario</button></div>`;return}
+  lastSav=r;const ok=r.target>0&&r.amt>0;
+  const val=(v,f)=>v==null?'<dd class="miss">No lo encontré</dd>':`<dd${f?' class="txt"':''}>${f?escapeHtml(v):v}</dd>`;
+  box.innerHTML=`<p class="d-head">${ok?'Entendí esto:':'Entendí una parte:'}</p>
+    <dl class="d-vals"><div><dt>Para qué</dt>${val(r.name||'Mi ahorro',1)}</div><div><dt>Quieres juntar</dt>${val(r.target!=null?mIn(r.target,r):null)}</div>
+    <div><dt>Vas a guardar ${freqWord(r)}</dt>${val(r.amt!=null?mIn(r.amt,r):null)}</div><div><dt>Para cuándo</dt>${val(r.date?ymLabel(r.date):'Sin fecha',1)}</div></dl>
+    ${r.notes.length?`<ul class="d-notes">${r.notes.map(n=>`<li>${escapeHtml(n)}</li>`).join('')}</ul>`:''}
+    ${ok?'':'<p class="warn">Me faltó '+[r.target==null?'cuánto quieres juntar':'',r.amt==null?'cuánto puedes guardar':''].filter(Boolean).join(' y ')+'. Agrégalo a tu frase o complétalo en el formulario.</p>'}
+    <div class="row-actions">${ok?'<button class="btn primary" type="button" id="sd-create">Crear esta meta</button>':''}<button class="btn" type="button" id="sd-fix">${ok?'Corregir antes':'Completar en el formulario'}</button></div>`}
+function savExamples(){const c=cty(),n=v=>rnd(v*c.f).toLocaleString(loc());
+  const ex=[`Quiero juntar ${n(50000)} para un viaje en diciembre, puedo guardar ${n(3000)} al mes`,
+    `Fondo de emergencia de ${n(60000)}, ya tengo ${n(10000)} y ahorro ${n(1500)} cada quincena`,
+    `Ahorrar ${n(20000)} para la Navidad en 6 meses`,
+    `Para la inscripción de la universidad necesito ${n(15000)} para agosto`];
+  $('sd-examples').innerHTML=ex.map(e=>`<button type="button" class="chip">${escapeHtml(e)}</button>`).join('');$('sd-text').placeholder='Ej. '+ex[0]}
+$('sd-examples').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('sd-text').value=b.textContent;$('sd-go').click()});
+$('sd-go').addEventListener('click',()=>{const v=$('sd-text').value.trim();
+  if(!v){$('sd-result').hidden=false;$('sd-result').innerHTML='<p class="warn">Escribe tu meta en el recuadro, por ejemplo: "Quiero juntar 10,000 para un viaje y guardo 1,000 al mes".</p>';$('sd-text').focus();return}
+  renderSavDeduce(deduceSaving(v))});
+$('sd-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('sd-go').click()}});
+$('sd-result').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='sd-form'){gReset();$('sav-form').scrollIntoView({block:'start',behavior:'smooth'});$('s-name').focus({preventScroll:true});return}
+  const r=lastSav;if(!r)return;
+  if(b.id==='sd-create'){const g={name:r.name||'Mi ahorro',target:Math.round(r.target*100)/100,saved:Math.round(r.saved*100)/100,amt:Math.round(r.amt*100)/100,rate:r.rate,date:r.date||'',freq:r.freq,cur:r.cur,moves:[]};
+    state.savings.push(g);$('sd-text').value='';$('sd-result').hidden=true;lastSav=null;$('sav-ok').textContent=`Creaste la meta: ${g.name}.`;renderGoals();
+    const cs=document.querySelectorAll('#goals .dcard');if(cs.length)cs[cs.length-1].scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(b.id==='sd-fix'){gReset();$('s-name').value=r.name||'';if(r.target!=null)$('s-target').value=Math.round(r.target*100)/100;$('s-saved').value=r.saved||'';
+    if(r.amt!=null)$('s-amt').value=Math.round(r.amt*100)/100;$('s-freq').value=r.freq;$('s-cur').value=curOf(r);$('s-date').value=r.date||'';$('s-rate').value=r.rate||'';
+    $('sav-ok').textContent='Revisa los datos y toca Crear meta.';$('sav-form').scrollIntoView({block:'start',behavior:'smooth'});
+    (r.target==null?$('s-target'):r.amt==null?$('s-amt'):$('s-name')).focus({preventScroll:true})}});
+
 /* Pestañas */
 const TABKEY='salgo-de-deudas-pestana';
 function showTab(t,remember){const sav=t==='ahorros';$('tab-deudas').hidden=sav;$('tab-ahorros').hidden=!sav;
