@@ -1,12 +1,12 @@
 <title>Salgo de Deudas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Planificador gratuito para salir de deudas: compara el método bola de nieve y avalancha, sin registro y sin enviar tus datos a ningún servidor.">
+<meta name="description" content="Planificador gratuito para salir de deudas y ahorrar para tus metas: compara los métodos bola de nieve y avalancha, sin registro y sin enviar tus datos a ningún servidor.">
 <meta name="theme-color" content="#6A3FC1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236A3FC1'/%3E%3Cpath d='M14 18h36M14 30h26M14 42h14' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='45' r='6' fill='%23B89DFF'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_LA">
 <meta property="og:title" content="Salgo de Deudas">
-<meta property="og:description" content="Anota tus deudas y descubre en qué fecha quedas libre. Gratis, sin registro y para toda Latinoamérica.">
+<meta property="og:description" content="Anota tus deudas y tus ahorros, y descubre en qué fecha quedas libre. Gratis, sin registro y para toda Latinoamérica.">
 <meta property="og:url" content="https://yunikua0.github.io/salgo-de-deudas/">
 <meta property="og:image" content="https://yunikua0.github.io/salgo-de-deudas/og.png">
 <meta property="og:image:width" content="1200">
@@ -236,13 +236,22 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg
 .swatch span{display:block;width:100%;height:100%;border-radius:50%;background:var(--c)}
 .swatch[aria-checked="true"]{border-color:var(--fg)}
 .swatch:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.tab{border:0;background:transparent;padding:12px;border-radius:10px;font-weight:700;font-family:var(--f-display);font-size:1.08rem;color:var(--muted);min-height:50px;cursor:pointer}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--surface)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sav-summary{padding:14px 16px;border-radius:12px;background:var(--accent-soft)}
+.goal .proj{margin:0;font-size:1rem}
+.goal .proj .ok{font-weight:600}
+.hist .plus{color:var(--accent)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
 <div class="wrap">
   <header>
     <h1>Salgo de Deudas</h1>
-    <p class="lede">Anota tus deudas y cuánto puedes pagar al mes. Te digo en qué fecha quedas libre, cuánto pagarás de intereses y en qué orden atacar cada deuda.</p>
+    <p class="lede">Anota tus deudas y tus ahorros. Te digo en qué fecha quedas libre de deudas, en qué orden pagarlas y cuándo llegas a tus metas de ahorro.</p>
     <div class="badges"><span class="badge">Gratis</span><span class="badge">Sin registro</span><span class="badge">Tus datos no salen de tu navegador</span></div>
     <div class="top-tools">
       <p class="country-line" id="country-line" hidden>País: <strong id="country-name"></strong> · <button class="link" id="change-country">Cambiar</button></p>
@@ -264,6 +273,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg
   </section>
 
   <main id="app" class="stack" hidden>
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab" role="tab" id="t-deudas" data-tab="deudas" aria-selected="true" aria-controls="tab-deudas">Mis deudas</button>
+    <button class="tab" role="tab" id="t-ahorros" data-tab="ahorros" aria-selected="false" aria-controls="tab-ahorros">Mis ahorros</button>
+  </nav>
+  <div id="tab-deudas" class="stack" role="tabpanel" aria-labelledby="t-deudas">
   <details class="panel guide" id="guide" open>
     <summary><h2>Cómo se usa</h2><span class="hint">5 pasos, 5 minutos</span></summary>
     <p class="hint" id="guide-intro"></p>
@@ -383,6 +397,43 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--fg
     <p class="copy-status" id="copy-status" role="status"></p>
     <textarea id="fallback" readonly hidden aria-label="Plan para copiar"></textarea>
   </section>
+  </div>
+
+  <div id="tab-ahorros" class="stack" role="tabpanel" aria-labelledby="t-ahorros" hidden>
+  <section class="panel" aria-labelledby="h-ahorros">
+    <div>
+      <h2 id="h-ahorros">Mis ahorros</h2>
+      <p class="hint">Ponte una meta, anota cuánto vas a guardar y registra cada vez que ahorres. Te digo en qué fecha la alcanzas.</p>
+    </div>
+    <div class="stats sav-summary" id="sav-summary" hidden></div>
+    <form class="add-form" id="sav-form" novalidate>
+      <p class="form-title" id="sav-form-title">Nueva meta de ahorro</p>
+      <p class="field-help">Ideas (toca una):</p>
+      <div class="chips" id="sav-ideas"></div>
+      <div class="form-grid">
+        <label class="f-name" for="s-name">¿Para qué ahorras?<input id="s-name" type="text" autocomplete="off" aria-describedby="hs-name"><span class="field-help" id="hs-name">Por ejemplo: fondo de emergencia, un viaje, la Navidad</span></label>
+        <label for="s-target">Meta<input id="s-target" class="num" type="number" inputmode="decimal" min="0" step="any" aria-describedby="hs-target"><span class="field-help" id="hs-target">Cuánto quieres juntar</span></label>
+        <label for="s-saved">Ya tengo<input id="s-saved" class="num" type="number" inputmode="decimal" min="0" step="any" aria-describedby="hs-saved"><span class="field-help" id="hs-saved">Si todavía no tienes nada, déjalo vacío</span></label>
+        <label for="s-amt">Voy a guardar<input id="s-amt" class="num" type="number" inputmode="decimal" min="0" step="any" aria-describedby="hs-amt"><span class="field-help" id="hs-amt">Cuánto puedes guardar cada vez</span></label>
+        <label for="s-freq">Cada cuánto<select id="s-freq"><option value="m">Cada mes</option><option value="q">Cada quincena</option><option value="s">Cada semana</option></select></label>
+        <label for="s-cur">Moneda<select id="s-cur"></select></label>
+        <label for="s-date">¿Para cuándo? (opcional)<input id="s-date" type="month" aria-describedby="hs-date"><span class="field-help" id="hs-date">Si tienes una fecha límite</span></label>
+        <label for="s-rate">Rendimiento anual % (opcional)<input id="s-rate" class="num" type="number" inputmode="decimal" min="0" step="any" aria-describedby="hs-rate"><span class="field-help" id="hs-rate">Si tu cuenta de ahorro te paga interés</span></label>
+      </div>
+      <p class="warn" id="sav-error" role="alert" hidden></p>
+      <div class="row-actions">
+        <button class="btn primary" type="submit" id="sav-submit">Crear meta</button>
+        <button class="btn" type="button" id="sav-cancel" hidden>Cancelar</button>
+      </div>
+    </form>
+    <p class="copy-status" id="sav-ok" role="status"></p>
+    <ul class="debt-cards" id="goals"></ul>
+    <div class="empty" id="sav-empty">
+      <p>Todavía no tienes metas de ahorro. Toca una idea de arriba o escribe la tuya.</p>
+      <p class="hint">Consejo: si no sabes por dónde empezar, empieza por un <strong>fondo de emergencia</strong>. Te protege de endeudarte cuando surge un imprevisto.</p>
+    </div>
+  </section>
+  </div>
 
   <section class="panel" id="diccionario" aria-labelledby="h-dic">
     <h2 id="h-dic">Diccionario</h2>
@@ -472,8 +523,9 @@ const FOREIGN={USD:{sym:'US$',name:'Dólares (US$)',word:'dólares'},EUR:{sym:'�
 function curOf(d){return d&&d.cur&&d.cur!=='L'&&FOREIGN[d.cur]&&!(d.cur==='USD'&&cty().usdLocal)?d.cur:'L'}
 function rateOf(d){const c=curOf(d);return c==='L'?1:((state&&state.fx&&state.fx[c])||1)}
 function mIn(v,d){const c=curOf(d);if(c==='L')return money(v);return FOREIGN[c].sym+' '+(Math.round(v*100)/100).toLocaleString(loc(),{maximumFractionDigits:2})}
-const perMonth=d=>d.freq==='q'?2:1;
-const freqTxt=d=>d.freq==='q'?'quincenal':'mensual';
+const perMonth=d=>d.freq==='q'?2:d.freq==='s'?52/12:1;
+const freqTxt=d=>d.freq==='q'?'quincenal':d.freq==='s'?'semanal':'mensual';
+const freqWord=d=>d.freq==='q'?'cada quincena':d.freq==='s'?'cada semana':'al mes';
 function ensureFx(){const c=cty();if(!state.fx||state.fxCountry!==c.code){state.fx=liveFor()||{USD:c.fx,EUR:Math.round(c.fx*1.08*100)/100};state.fxCountry=c.code;state.fxManual=false}}
 /* Tipo de cambio en vivo: ExchangeRate-API (gratis, sin clave). Dentro de Claude la conexión está bloqueada y se usa el valor manual. */
 const ISO={AR:'ARS',BO:'BOB',CL:'CLP',CO:'COP',CR:'CRC',GT:'GTQ',HN:'HNL',MX:'MXN',NI:'NIO',PY:'PYG',PE:'PEN',DO:'DOP',UY:'UYU',EC:'USD',SV:'USD',PA:'USD',VE:'USD'};
@@ -544,10 +596,15 @@ function applyCountry(){
     ['Avalancha','Método en el que pagas los mínimos de todo y mandas el extra a la deuda con la tasa más alta. Es el que menos intereses te cobra en total.'],
     ['Bola de nieve','Método en el que mandas el extra a la deuda con el saldo más pequeño. Terminas deudas más rápido al principio y eso ayuda a no rendirse.'],
     ['Efecto bola de nieve','Pasa en los dos métodos: cuando liquidas una deuda, el dinero que pagabas en ella se suma al pago de la siguiente. Así, cada pago es más grande que el anterior.'],
-    [c.corte,`El día en que el banco cierra tu periodo y calcula tu saldo e intereses. Lo ves en tu ${c.doc[0]}, junto al saldo.`]
+    [c.corte,`El día en que el banco cierra tu periodo y calcula tu saldo e intereses. Lo ves en tu ${c.doc[0]}, junto al saldo.`],
+    ['Meta de ahorro','La cantidad que quieres juntar para algo concreto, como un viaje, la Navidad o los estudios.'],
+    ['Fondo de emergencia','Dinero guardado solo para imprevistos: una enfermedad, quedarte sin trabajo o una reparación urgente. Lo ideal es juntar entre 3 y 6 meses de tus gastos.'],
+    ['Rendimiento','Lo que te paga el banco o la cooperativa por tener tu dinero ahorrado. Se mide como un porcentaje al año.'],
+    ['Interés compuesto','Cuando tus ahorros generan rendimiento y ese rendimiento también genera más. Mientras más tiempo ahorras, más crece.']
   ];
   setPlaceholders();exampleChips();
   $('f-cur').innerHTML=`<option value="L">${c.curName} (${c.sym})</option>`+(c.usdLocal?'':'<option value="USD">Dólares (US$)</option>')+'<option value="EUR">Euros (€)</option>';
+  $('s-cur').innerHTML=$('f-cur').innerHTML;
   $('h-fx-usd').textContent=`en ${c.curName.toLowerCase()} (${c.sym})`;$('h-fx-eur').textContent=`en ${c.curName.toLowerCase()} (${c.sym})`;
   $('currency-wrap').hidden=c.code!=='XX';
   $('glossary').innerHTML=G.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
@@ -559,12 +616,14 @@ function renderPicker(){
   $('picker-back').hidden=!has;
   $('picker-keep').hidden=!(has&&!state.sample);
 }
-function showApp(){ensureFx();paintFxNote();state.debts=state.debts.filter(d=>d.bal>0||(d.payments&&d.payments.length)).map(norm);$('picker').hidden=true;$('app').hidden=false;$('country-line').hidden=false;applyCountry();renderDebts();update()}
+function showApp(){ensureFx();paintFxNote();if(!Array.isArray(state.savings))state.savings=[];state.debts=state.debts.filter(d=>d.bal>0||(d.payments&&d.payments.length)).map(norm);$('picker').hidden=true;$('app').hidden=false;$('country-line').hidden=false;applyCountry();renderDebts();update();renderGoals()}
 function chooseCountry(code){
   const c=C.find(x=>x.code===code);if(!c)return;
+  const keepSav=state&&state.savings;
   if(!state)state={extra:0,currency:c.sym,method:'aval',sample:false,country:code,debts:[]};
   else if(state.sample)state={...makeSample(c),method:state.method};
   else{state.country=code;state.currency=c.sym}
+  state.savings=keepSav||state.savings||[];
   save();showApp();window.scrollTo(0,0);
 }
 $('countries').addEventListener('click',e=>{const b=e.target.closest('.ctry');if(b)chooseCountry(b.dataset.code)});
@@ -799,7 +858,7 @@ $('extra').addEventListener('input',e=>{state.extra=Math.max(0,parseFloat(e.targ
 $('currency').addEventListener('input',e=>{state.currency=e.target.value;update()});
 $('m-aval').addEventListener('click',()=>{state.method='aval';update()});
 $('m-snow').addEventListener('click',()=>{state.method='snow';update()});
-$('load-sample').addEventListener('click',()=>{openHist.clear();extraFor=-1;state={...makeSample(cty()),method:state.method};resetForm();$('form-ok').textContent='';renderDebts();update()});
+$('load-sample').addEventListener('click',()=>{openHist.clear();extraFor=-1;state={...makeSample(cty()),method:state.method,savings:state.savings||[]};resetForm();$('form-ok').textContent='';renderDebts();update()});
 $('sample-clear').addEventListener('click',()=>{state.debts=[];state.sample=false;state.extra=0;resetForm();$('form-ok').textContent='';renderDebts();update()});
 $('clear').addEventListener('click',e=>{const b=e.currentTarget;
   if(!b.dataset.confirm){b.dataset.confirm='1';b.textContent='¿Borrar todas? Toca otra vez';b.classList.add('danger');
@@ -1028,6 +1087,109 @@ $('sug-form').addEventListener('submit',async e=>{e.preventDefault();
       :'No se pudo enviar. Revisa tu conexión a internet y vuelve a intentarlo. Tu mensaje sigue aquí.')}
 });
 $('sug-again').addEventListener('click',()=>{$('sug-done').hidden=true;$('sug-form').hidden=false;$('sug-msg').focus()});
+/* ===== Ahorros ===== */
+let gEditing=-1,gAction=null;const gOpenHist=new Set();
+function gNorm(g){if(!g.cur)g.cur='L';if(!g.freq)g.freq='m';if(!Array.isArray(g.moves))g.moves=[];if(!(g.rate>=0))g.rate=0;if(!(g.saved>=0))g.saved=0;return g}
+function monthsUntil(ym){const [y,m]=ym.split('-').map(Number);const n=new Date();return (y-n.getFullYear())*12+(m-1-n.getMonth())}
+function ymLabel(ym){const [y,m]=ym.split('-').map(Number);const t=new Date(y,m-1,1).toLocaleDateString(loc(),{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)}
+function gProject(g){if(g.saved>=g.target)return {done:true};const m=g.amt*perMonth(g),r=g.rate/1200;if(m<=0&&r<=0)return {never:true};
+  let b=g.saved,n=0;while(b<g.target-0.005&&n<600){b=b*(1+r)+m;n++}return n>=600?{never:true}:{months:n}}
+function gNeeded(g){if(!g.date||!/^\d{4}-\d{2}$/.test(g.date)||g.saved>=g.target)return null;const n=monthsUntil(g.date);if(n<=0)return {late:true};
+  const r=g.rate/1200,k=Math.pow(1+r,n);const pm=r>0?(g.target-g.saved*k)*r/(k-1):(g.target-g.saved)/n;return {n,per:Math.max(0,pm)/perMonth(g)}}
+const IDEAS=['Fondo de emergencia','Viaje','Navidad','Estudios','Carro','Casa propia','Celular nuevo'];
+$('sav-ideas').innerHTML=IDEAS.map(t=>`<button type="button" class="chip">${t}</button>`).join('');
+$('sav-ideas').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('s-name').value=b.textContent;
+  $('hs-target').textContent=b.textContent==='Fondo de emergencia'?'Lo ideal: entre 3 y 6 meses de tus gastos':'Cuánto quieres juntar';$('s-target').focus()});
+function renderGoals(){
+  if(!state||!Array.isArray(state.savings))return;
+  const box=$('goals');
+  box.innerHTML=state.savings.map((g,i)=>{gNorm(g);
+    const done=g.saved>=g.target-0.005,pct=g.target>0?Math.min(100,g.saved/g.target*100):0,pr=gProject(g),nd=gNeeded(g);
+    let line;
+    if(done)line=`<strong class="ok">¡Meta cumplida!</strong> Juntaste ${mIn(g.saved,g)}.`;
+    else if(pr.never)line='<span class="tag-warn">Con lo que guardas ahora no llegas a la meta. Sube el monto o haz un depósito.</span>';
+    else line=`A este ritmo llegas en <strong>${dateAfter(pr.months)}</strong> (${monthsTxt(pr.months)}).`;
+    if(nd){if(nd.late)line+=' <span class="tag-warn">La fecha que pusiste ya pasó. Cámbiala con Editar.</span>';
+      else if(!pr.never&&pr.months<=nd.n)line+=` <span class="ok">Vas a tiempo para ${ymLabel(g.date)}.</span>`;
+      else line+=` <span class="tag-warn">Para llegar en ${ymLabel(g.date)} necesitas guardar ${mIn(nd.per,g)} ${freqWord(g)}.</span>`}
+    const hist=g.moves.slice().reverse().map((m,k)=>`<li><span>${fmtDay(m.date)}</span><span>${m.type==='retiro'?'Retiro':m.type==='extra'?'Depósito extra':'Ahorro'}</span><span class="num ${m.amount>0?'plus':''}">${m.amount>0?'+':'−'}${mIn(Math.abs(m.amount),g)}</span><span class="num muted">Quedó ${mIn(m.after,g)}</span>${k===0?`<button class="link sm" data-gundo="${i}">Deshacer</button>`:'<span></span>'}</li>`).join('');
+    return `<li class="dcard goal${gEditing===i?' editing':''}${done?' done':''}">
+      <div class="dtop"><div class="dmain"><strong>${escapeHtml(g.name)}</strong>
+        <span class="dmeta num">Meta ${mIn(g.target,g)} · guardas ${mIn(g.amt,g)} ${freqWord(g)}${g.rate>0?' · rinde '+Number(g.rate).toLocaleString(loc())+'% al año':''}${curOf(g)!=='L'?' · en '+FOREIGN[curOf(g)].word:''}</span></div>
+        <div class="dact"><button class="btn sm ghost" data-gedit="${i}">Editar</button><button class="btn sm ghost" data-gdel="${i}">Quitar</button></div></div>
+      <div class="prog"><div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="Ahorrado de ${escapeHtml(g.name)}"><span style="width:${pct.toFixed(1)}%"></span></div>
+        <p class="prog-txt">Llevas <strong class="num">${mIn(g.saved,g)}</strong> de ${mIn(g.target,g)} · ${Math.floor(pct)}%</p></div>
+      <p class="proj">${line}</p>
+      <div class="pay-row">
+        ${done?'':`<button class="btn sm primary" data-gsave="${i}">Guardar ${mIn(g.amt,g)}</button>`}
+        <button class="btn sm" data-gextra="${i}" aria-expanded="${!!gAction&&gAction.i===i&&gAction.type==='extra'}">Depósito extra</button>
+        ${g.saved>0?`<button class="btn sm" data-gout="${i}" aria-expanded="${!!gAction&&gAction.i===i&&gAction.type==='retiro'}">Retirar</button>`:''}
+        ${g.moves.length?`<button class="btn sm ghost" data-ghist="${i}" aria-expanded="${gOpenHist.has(i)}">${gOpenHist.has(i)?'Ocultar historial':'Historial'} (${g.moves.length})</button>`:''}
+      </div>
+      ${gAction&&gAction.i===i?`<form class="extra-form" data-gform="${i}" novalidate><label for="gx${i}">${gAction.type==='retiro'?'¿Cuánto vas a sacar?':'Monto del depósito'}<input id="gx${i}" class="num" type="number" inputmode="decimal" min="0" step="any"></label><button class="btn sm primary" type="submit">${gAction.type==='retiro'?'Registrar retiro':'Registrar depósito'}</button><button class="btn sm" type="button" data-gxcancel="1">Cancelar</button></form>`:''}
+      ${gOpenHist.has(i)&&g.moves.length?`<ol class="hist">${hist}</ol>`:''}
+    </li>`}).join('');
+  $('sav-empty').hidden=state.savings.length>0;
+  const sum=$('sav-summary');sum.hidden=!state.savings.length;
+  if(state.savings.length){const tot=state.savings.reduce((a,g)=>a+g.saved*rateOf(g),0),now=new Date();
+    const mon=state.savings.reduce((a,g)=>a+g.moves.filter(m=>{const d=new Date(m.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).reduce((x,m)=>x+m.amount,0)*rateOf(g),0);
+    const dn=state.savings.filter(g=>g.saved>=g.target-0.005).length;
+    sum.innerHTML=`<div class="stat"><span class="k">Tienes ahorrado</span><span class="v">${money(tot)}</span></div><div class="stat"><span class="k">Este mes guardaste</span><span class="v">${money(mon)}</span></div><div class="stat"><span class="k">Metas cumplidas</span><span class="v">${dn} de ${state.savings.length}</span></div>`}
+  save();
+}
+function gMove(i,amt,type){const g=state.savings[i];if(type==='retiro')amt=Math.min(amt,g.saved);if(!(amt>0))return;
+  const signed=type==='retiro'?-amt:amt;g.saved=Math.max(0,Math.round((g.saved+signed)*100)/100);
+  g.moves.push({date:new Date().toISOString(),amount:signed,type,after:g.saved});gAction=null;
+  $('sav-ok').textContent=type==='retiro'?`Retiraste ${mIn(amt,g)} de ${g.name}. Te quedan ${mIn(g.saved,g)}.`
+    :g.saved>=g.target-0.005?`¡Cumpliste tu meta: ${g.name}! Felicidades.`:`Guardaste ${mIn(amt,g)} para ${g.name}. Llevas ${mIn(g.saved,g)}.`;
+  renderGoals()}
+function gReset(){$('sav-form').reset();gEditing=-1;$('sav-form-title').textContent='Nueva meta de ahorro';$('sav-submit').textContent='Crear meta';$('sav-cancel').hidden=true;$('sav-error').hidden=true;
+  $('hs-target').textContent='Cuánto quieres juntar';document.querySelectorAll('#sav-form input').forEach(x=>x.classList.remove('bad'))}
+$('sav-form').addEventListener('submit',e=>{e.preventDefault();
+  const name=$('s-name').value.trim(),target=parseFloat($('s-target').value),sv=$('s-saved').value.trim(),saved=sv?parseFloat(sv):0,amt=parseFloat($('s-amt').value),
+    rv=$('s-rate').value.trim(),rate=rv?parseFloat(rv):0,date=$('s-date').value.trim(),freq=$('s-freq').value,cur=$('s-cur').value;
+  const miss=[],chk=(id,ok,t)=>{$(id).classList.toggle('bad',!ok);if(!ok)miss.push(t)};
+  chk('s-target',target>0,'la meta');chk('s-saved',saved>=0,'lo que ya tienes (o déjalo vacío)');chk('s-amt',amt>0,'cuánto vas a guardar');
+  chk('s-rate',rate>=0&&rate<=100,'el rendimiento (o déjalo vacío)');chk('s-date',!date||/^\d{4}-\d{2}$/.test(date),'la fecha (año y mes)');
+  if(miss.length){$('sav-error').hidden=false;$('sav-error').textContent='Revisa '+miss.join(', ').replace(/, ([^,]*)$/,' y $1')+'.';return}
+  let msg;
+  if(gEditing>=0){const g=state.savings[gEditing];Object.assign(g,{name:name||g.name,target,saved,amt,rate,date,freq,cur});msg='Cambios guardados.'}
+  else{const g={name:name||'Mi ahorro',target,saved,amt,rate,date,freq,cur,moves:[]};state.savings.push(g);msg=`Creaste la meta: ${g.name}.`}
+  gReset();$('sav-ok').textContent=msg;renderGoals();
+});
+$('sav-cancel').addEventListener('click',()=>{gReset();$('sav-ok').textContent='';renderGoals()});
+$('goals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.gsave!==undefined){const i=+D.gsave;return gMove(i,state.savings[i].amt,'plan')}
+  if(D.gextra!==undefined||D.gout!==undefined){const i=+(D.gextra??D.gout),type=D.gout!==undefined?'retiro':'extra';
+    gAction=gAction&&gAction.i===i&&gAction.type===type?null:{i,type};renderGoals();const x=$('gx'+i);if(x)x.focus();return}
+  if(D.gxcancel!==undefined){gAction=null;renderGoals();return}
+  if(D.ghist!==undefined){const i=+D.ghist;gOpenHist.has(i)?gOpenHist.delete(i):gOpenHist.add(i);renderGoals();return}
+  if(D.gundo!==undefined){const g=state.savings[+D.gundo],m=g.moves.pop();if(!m)return;g.saved=Math.max(0,Math.round((g.saved-m.amount)*100)/100);
+    $('sav-ok').textContent=`Deshiciste ${m.amount>0?'el depósito':'el retiro'} de ${mIn(Math.abs(m.amount),g)}.`;renderGoals();return}
+  if(D.gedit!==undefined){const i=+D.gedit,g=gNorm(state.savings[i]);gEditing=i;
+    $('s-name').value=g.name;$('s-target').value=g.target;$('s-saved').value=g.saved||'';$('s-amt').value=g.amt;$('s-rate').value=g.rate||'';$('s-date').value=g.date||'';$('s-freq').value=g.freq;$('s-cur').value=curOf(g);
+    $('sav-form-title').textContent='Editando: '+g.name;$('sav-submit').textContent='Guardar cambios';$('sav-cancel').hidden=false;$('sav-ok').textContent='';
+    renderGoals();$('sav-form').scrollIntoView({block:'nearest'});$('s-target').focus();return}
+  if(D.gdel!==undefined){
+    if(!D.confirm){D.confirm='1';b.textContent='¿Quitar? Toca otra vez';b.classList.add('danger');
+      setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent='Quitar';b.classList.remove('danger')}},8000);return}
+    const i=+D.gdel,n=state.savings[i].name;state.savings.splice(i,1);gOpenHist.clear();gAction=null;gReset();$('sav-ok').textContent=`Quitaste la meta: ${n}.`;renderGoals()}
+});
+$('goals').addEventListener('submit',e=>{const f=e.target.closest('[data-gform]');if(!f)return;e.preventDefault();
+  const i=+f.dataset.gform,inp=f.querySelector('input'),v=parseFloat(inp.value);if(!(v>0)){inp.classList.add('bad');inp.focus();return}
+  gMove(i,v,gAction&&gAction.type==='retiro'?'retiro':'extra')});
+/* Pestañas */
+const TABKEY='salgo-de-deudas-pestana';
+function showTab(t,remember){const sav=t==='ahorros';$('tab-deudas').hidden=sav;$('tab-ahorros').hidden=!sav;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  if(remember){try{localStorage.setItem(TABKEY,t)}catch(e){}
+    try{history.replaceState(null,'',sav?'#ahorros':location.pathname+location.search)}catch(e){}}
+  if(sav)renderGoals()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showTab(b.dataset.tab,true)});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;e.preventDefault();
+  const t=document.querySelector('.tab[aria-selected="true"]').dataset.tab==='deudas'?'ahorros':'deudas';showTab(t,true);$('t-'+t).focus()});
+addEventListener('hashchange',()=>{if(location.hash==='#ahorros')showTab('ahorros');else if(location.hash==='#deudas')showTab('deudas')});
+{let t='deudas';try{t=localStorage.getItem(TABKEY)||'deudas'}catch(e){}if(location.hash==='#ahorros')t='ahorros';if(location.hash==='#deudas')t='deudas';showTab(t,false)}
 const BKEY='salgo-de-deudas-letra';
 function setBig(on){document.documentElement.classList.toggle('big',on);$('big-text').setAttribute('aria-pressed',on);
   $('big-text').textContent=on?'Letra normal':'Letra más grande';try{localStorage.setItem(BKEY,on?'1':'0')}catch(e){}}

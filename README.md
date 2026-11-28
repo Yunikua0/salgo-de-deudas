@@ -1,11 +1,12 @@
 # Salgo de Deudas
 
-Planificador gratuito para salir de deudas, pensado para Latinoamérica.
+Planificador gratuito para salir de deudas y ahorrar, pensado para Latinoamérica.
 
 - Eliges tu país y la página usa tu moneda, los nombres de tasas de tu banco y ejemplos de tiendas que conoces.
 - Agregas tus deudas con un formulario o escribiéndolas con tus palabras ("Compré un celular en 15,000 y pago 3,000 al mes").
 - Registras cada pago (mensual, quincenal o abono extra) y ves tu historial.
 - Compara los métodos Avalancha y Bola de nieve, y te dice en qué fecha quedas libre.
+- Metas de ahorro con depósitos, retiros, historial y fecha estimada para llegar.
 - Deudas en dólares o euros, con tipo de cambio que se actualiza solo.
 - Sin registro: los datos se guardan solo en el navegador de cada persona.
 - Se puede instalar como app y funciona sin internet.

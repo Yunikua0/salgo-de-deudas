@@ -4,7 +4,7 @@
 Salgo de Deudas
 
 ## Descripción breve (máx. 80 caracteres)
-Organiza tus deudas, registra tus pagos y descubre cuándo quedas libre.
+Sal de deudas y ahorra para tus metas. Gratis, sin registro y sin anuncios.
 
 ## Descripción completa (máx. 4,000 caracteres)
 Salgo de Deudas te ayuda a salir de tus deudas con un plan claro, sin registro y sin enviar tus datos a ningún lado.
@@ -19,6 +19,12 @@ LO QUE PUEDES HACER
 • Tener deudas en dólares o euros, con tipo de cambio actualizado.
 • Copiar tu plan para pegarlo en Excel, Google Sheets o WhatsApp.
 
+AHORRA PARA TUS METAS
+• Crea metas de ahorro: fondo de emergencia, viaje, Navidad, estudios o lo que quieras.
+• Registra lo que guardas cada mes, quincena o semana, depósitos extra y retiros.
+• La app te dice en qué fecha llegas a tu meta y cuánto necesitas guardar para llegar a tiempo.
+• Si tu cuenta de ahorro paga interés, lo incluye en el cálculo.
+
 HECHA PARA LATINOAMÉRICA
 Elige tu país y la app usa tu moneda, los nombres que tu banco le da a las tasas (CAT, TEA, CAE, TNA, E.A.) y ejemplos de tiendas que conoces.
 
@@ -29,7 +35,7 @@ FÁCIL PARA TODOS
 
 TU PRIVACIDAD PRIMERO
 • Sin cuentas ni registro.
-• Tus deudas se guardan solo en tu teléfono.
+• Tus deudas y ahorros se guardan solo en tu teléfono.
 • Sin publicidad y sin rastreo.
 
 Salgo de Deudas es una herramienta para organizarte. No presta dinero ni ofrece créditos, y no es asesoría financiera.
