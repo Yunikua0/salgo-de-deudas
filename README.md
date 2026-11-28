@@ -11,6 +11,7 @@ Planificador gratuito para salir de deudas y ahorrar, pensado para Latinoaméric
 - ¿Cuánto me sobra al mes? (presupuesto), ¿Cuánto me cuesta de verdad? (compras a plazos),
   san o tanda, lo que me deben, ¿me conviene un préstamo para pagar mis tarjetas?,
   fondo de emergencia y copia de seguridad de los datos.
+- Preguntas frecuentes con buscador (botón "Ayuda" arriba).
 - Deudas en dólares o euros, con tipo de cambio que se actualiza solo.
 - Sin registro: los datos se guardan solo en el navegador de cada persona.
 - Se puede instalar como app y funciona sin internet.

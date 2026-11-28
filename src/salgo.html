@@ -322,6 +322,20 @@ body.inner .intro{display:none}
 .compare td:first-child{font-weight:600}
 textarea.code{font-family:var(--f-num);font-size:.8rem;min-height:110px}
 .r-status{margin:0}
+.faq{display:grid;gap:18px}
+.faq-cat{display:grid;gap:6px}
+.faq-cat h3{font-size:1rem;color:var(--muted);font-family:var(--f-body);font-weight:600;margin:0}
+.faq details{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.faq details[open]{border-color:var(--accent)}
+.faq summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:600;position:relative;line-height:1.4}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:1.4rem;font-weight:400;color:var(--accent)}
+.faq details[open] summary::after{content:"−"}
+.faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+.faq .ans{padding:0 16px 16px;display:grid;gap:10px;max-width:68ch}
+.faq .ans p,.faq .ans ol,.faq .ans ul{margin:0}
+.faq .ans .btn{justify-self:start}
+.faq .ans ol,.faq .ans ul{padding-left:1.2em;display:grid;gap:4px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
@@ -334,6 +348,7 @@ textarea.code{font-family:var(--f-num);font-size:.8rem;min-height:110px}
     </div>
     <div class="top-tools">
       <p class="country-line" id="country-line" hidden>País: <strong id="country-name"></strong> · <button class="link" id="change-country">Cambiar</button></p>
+      <a class="btn sm" href="#ayuda" data-go="ayuda" id="help-link">Ayuda</a>
       <a class="btn sm" href="#sugerencias" data-go="sugerencias" id="sug-link">Sugerencias</a>
       <button class="btn sm" id="big-text" aria-pressed="false">Letra más grande</button>
       <div class="swatches" id="swatches" role="radiogroup" aria-label="Color de la página"><span class="sw-label">Color:</span></div>
@@ -694,6 +709,18 @@ textarea.code{font-family:var(--f-num);font-size:.8rem;min-height:110px}
       <label class="sug-type"><input type="radio" name="e-months" value="6"> 6 meses: mi ingreso cambia o mantengo a mi familia</label>
     </fieldset>
     <div class="calc-result" id="e-result" role="status"></div>
+  </section>
+  </div>
+
+  <div id="scr-ayuda" class="screen stack" hidden>
+  <div class="screen-bar"><button class="back" type="button" data-go="inicio"><span aria-hidden="true">←</span> Inicio</button></div>
+  <section class="panel" aria-labelledby="h-faq">
+    <div><h2 id="h-faq">Preguntas frecuentes</h2>
+      <p class="hint">Las dudas más comunes, con respuestas cortas. Toca una pregunta para ver la respuesta.</p></div>
+    <label for="faq-q">Busca tu duda<input id="faq-q" type="search" autocomplete="off" placeholder="Ej. perdí mis datos, tasa, quincena, WhatsApp"></label>
+    <p class="hint" id="faq-none" hidden>No encontré preguntas con esas palabras. Prueba con otras o <button class="link" type="button" data-go="sugerencias">escríbenos tu duda</button>.</p>
+    <div class="faq" id="faq"></div>
+    <div class="tip-box"><strong>¿No encontraste tu respuesta?</strong> Escríbenos en el <button class="link" type="button" data-go="sugerencias">buzón de sugerencias</button> y la agregamos.</div>
   </section>
   </div>
 
@@ -1540,7 +1567,7 @@ $('sd-result').addEventListener('click',e=>{const b=e.target.closest('button');i
     (r.target==null?$('s-target'):r.amt==null?$('s-amt'):$('s-name')).focus({preventScroll:true})}});
 
 /* ===== Pantallas ===== */
-const SCREENS=['inicio','deudas','ahorros','presupuesto','plazos','san','me-deben','consolidar','emergencia','respaldo','diccionario','sugerencias'];
+const SCREENS=['inicio','deudas','ahorros','presupuesto','plazos','san','me-deben','consolidar','emergencia','respaldo','ayuda','diccionario','sugerencias'];
 const SCR_EL={deudas:'tab-deudas',ahorros:'tab-ahorros'};
 const RENDER={inicio:()=>renderHome(),ahorros:()=>renderGoals(),deudas:()=>{renderDebts();update()}};
 let curScreen='inicio';
@@ -1572,7 +1599,8 @@ const ICONS={
   emergencia:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3z"/><path d="M12 8v5M12 16.2v.3"/>',
   respaldo:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/>',
   diccionario:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6"/>',
-  sugerencias:'<path d="M4 5h16v11H9.5L4 20V5z"/><path d="M8 9.5h8M8 12.5h5"/>'};
+  sugerencias:'<path d="M4 5h16v11H9.5L4 20V5z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  ayuda:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.6v.3"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 const EXTRA_SCREENS={};   // título y estado de las pantallas nuevas
 function homeCard(k,title,status){return `<button type="button" class="hcard" data-go="${k}"><span class="hic">${svgI(k)}</span><span class="htx"><strong>${title}</strong><span class="hst">${status}</span></span><span class="harr" aria-hidden="true">›</span></button>`}
@@ -1587,7 +1615,7 @@ function renderHome(){
   const ex=k=>EXTRA_SCREENS[k]?homeCard(k,EXTRA_SCREENS[k].title(),EXTRA_SCREENS[k].status()):'';
   $('cards-main').innerHTML=homeCard('deudas','Pagar mis deudas',dst)+homeCard('ahorros','Ahorrar para una meta',sst)+ex('san')+ex('me-deben');
   $('cards-calc').innerHTML=ex('presupuesto')+ex('plazos')+ex('consolidar')+ex('emergencia');
-  $('cards-more').innerHTML=ex('respaldo')+homeCard('diccionario','Diccionario','Qué significa cada palabra, sin rodeos.')+homeCard('sugerencias','Buzón de sugerencias','Cuéntanos qué mejorar.');
+  $('cards-more').innerHTML=homeCard('ayuda','Preguntas frecuentes','Respuestas a las dudas más comunes.')+ex('respaldo')+homeCard('diccionario','Diccionario','Qué significa cada palabra, sin rodeos.')+homeCard('sugerencias','Buzón de sugerencias','Cuéntanos qué mejorar.');
   renderAlerts();
 }
 function renderAlerts(){
@@ -1692,6 +1720,8 @@ EXTRA_SCREENS.plazos={title:()=>'¿Cuánto me cuesta de verdad?',status:()=>'Des
 /* ---------- San / tanda ---------- */
 const SAN_TERM={DO:'san',VE:'san',MX:'tanda',GT:'cuchubal',CO:'cadena',PE:'junta',BO:'pasanaku'};
 const sanWord=()=>SAN_TERM[cty().code]||'tanda';
+const sanFem=()=>['tanda','cadena','junta'].includes(sanWord());
+const sanG=(m,f)=>sanFem()?f:m;   // elige la palabra según el género
 let sanPeople=[],sanMe=null;const sanView={};
 function sanDate(s,k){const d=parseISO(s.start);if(s.freq==='m')d.setMonth(d.getMonth()+k);else d.setDate(d.getDate()+k*(s.freq==='s'?7:15));return d}
 function sanCurrent(s){const n=s.people.length;let k=-1;for(let i=0;i<n;i++)if(daysFromToday(sanDate(s,i))<=0)k=i;return k} // -1: no ha empezado
@@ -1710,8 +1740,8 @@ $('san-form').addEventListener('submit',e=>{e.preventDefault();const amt=num('n-
   if(miss.length){err.hidden=false;err.textContent='Falta '+miss.join(', ').replace(/, ([^,]*)$/,' y $1')+'.';return}err.hidden=true;
   if(!state.sanes)state.sanes=[];const s={name:$('n-name').value.trim()||capF(sanWord())+' '+(state.sanes.length+1),amt,freq:$('n-freq').value,start,people:sanPeople.map(n=>({name:n})),me:sanMe,paid:{}};
   state.sanes.push(s);sanPeople=[];sanMe=null;$('san-form').reset();$('n-start').value=todayISO();renderSanPeople();$('san-new').open=false;$('san-ok').textContent=`Guardaste: ${s.name}.`;save();renderSanes()});
-function renderSanes(){const W=sanWord();$('h-san').textContent='Mi '+W;$('san-new-btn').textContent='+ Anotar '+(W==='junta'||W==='tanda'||W==='cadena'?'una nueva ':'un nuevo ')+W;
-  $('san-intro').textContent=`En un ${W} cada persona pone la misma cantidad ${'cada semana, quincena o mes'} y, por turnos, una persona cobra todo. Anota quién ya pagó cada ronda y te digo cuándo te toca cobrar.`;
+function renderSanes(){const W=sanWord();$('h-san').textContent='Mi '+W;$('san-new-btn').textContent='+ Anotar '+sanG('un nuevo ','una nueva ')+W;
+  $('san-intro').textContent=`En ${sanG('un','una')} ${W} cada persona pone la misma cantidad ${'cada semana, quincena o mes'} y, por turnos, una persona cobra todo. Anota quién ya pagó cada ronda y te digo cuándo te toca cobrar.`;
   if(!$('n-start').value)$('n-start').value=todayISO();
   const list=state.sanes||[];
   $('sanes').innerHTML=list.length?list.map((s,i)=>{const n=s.people.length,pot=s.amt*n,curK=sanCurrent(s),done=curK>=n-1&&daysFromToday(sanDate(s,n-1))<0&&(s.paid[n-1]||[]).length>=n;
@@ -1730,7 +1760,7 @@ function renderSanes(){const W=sanWord();$('h-san').textContent='Mi '+W;$('san-n
         <p class="prog-txt">${missing.length?`Faltan ${missing.length}: ${missing.map(j=>escapeHtml(s.people[j].name)).join(', ')}`:'<span class="ok">✓ Todos pagaron esta ronda</span>'}</p>
       </div>
       <details><summary class="link">Ver todas las rondas</summary><ol class="hist rounds">${s.people.map((p,k)=>`<li><span>${k+1}. ${dayLabel(sanDate(s,k))}</span><span>${escapeHtml(p.name)}${s.me===k?' (tú)':''}</span><span class="num">${(s.paid[k]||[]).length}/${n} pagaron</span></li>`).join('')}</ol></details>
-    </li>`}).join(''):`<li class="empty"><p>Todavía no anotas ningún ${W}.</p><p class="hint">Toca el botón de abajo para empezar.</p></li>`;
+    </li>`}).join(''):`<li class="empty"><p>Todavía no anotas ${sanG('ningún','ninguna')} ${W}.</p><p class="hint">Toca el botón de abajo para empezar.</p></li>`;
   if(!list.length)$('san-new').open=true}
 $('sanes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.spay){const [i,k,j]=D.spay.split(':').map(Number),s=state.sanes[i];const a=s.paid[k]||(s.paid[k]=[]);const x=a.indexOf(j);if(x>=0)a.splice(x,1);else a.push(j);save();renderSanes();return}
@@ -1741,7 +1771,7 @@ $('sanes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 RENDER.san=()=>{renderSanes();renderSanPeople()};
 EXTRA_SCREENS.san={title:()=>'Mi '+sanWord(),status:()=>{const W=sanWord(),L=state.sanes||[];if(!L.length)return `Ahorro en grupo: lleva quién pagó y cuándo cobras.`;
   const mine=L.filter(s=>s.me!=null&&s.people[s.me]).map(s=>sanDate(s,s.me)).filter(d=>daysFromToday(d)>=0).sort((a,b)=>a-b)[0];
-  return mine?`Te toca cobrar el ${dayLabel(mine)}`:`${L.length} ${L.length===1?W:W+(W.endsWith('n')?'es':'s')} anotado${L.length===1?'':'s'}`}};
+  return mine?`Te toca cobrar el ${dayLabel(mine)}`:`${L.length} ${L.length===1?W:W+(W.endsWith('n')?'es':'s')} ${sanG('anotado','anotada')}${L.length===1?'':'s'}`}};
 ALERT_FNS.push(()=>(state.sanes||[]).flatMap(s=>{const out=[];for(let k=0;k<s.people.length;k++){const d=sanDate(s,k),dd=daysFromToday(d);if(dd<0||dd>7)continue;
   const meCollect=s.me===k;out.push({days:dd,go:'san',html:`<p><strong>${escapeHtml(s.name)}</strong>: ${meCollect?`¡te toca cobrar ${money(s.amt*s.people.length)}`:`pago de ${money(s.amt)}`} ${dd===0?'hoy':dd===1?'mañana':'el '+dayLabel(d)}${meCollect?'!':''}</p>`});break}return out}));
 
@@ -1868,6 +1898,58 @@ ALERT_FNS.push(()=>{const has=state.debts.length||(state.savings||[]).length||(s
   const days=state.backupAt?-daysFromToday(new Date(state.backupAt)):null;if(days!=null&&days<30)return [];
   return [{days:99,go:'respaldo',html:`<p>${days==null?'Todavía no guardas una copia de tus datos.':`Hace ${days} días que no guardas una copia de tus datos.`}</p>`}]});
 
+/* ===== Preguntas frecuentes ===== */
+function faqData(){const c=cty(),W=sanWord(),doc=c.doc[0],go=(k,t)=>`<button class="btn sm" type="button" data-go="${k}">${t}</button>`;
+  return [
+  ['Lo básico',[
+    ['Me perdí. ¿Cómo vuelvo al principio?',`<p>Toca el botón <strong>← Inicio</strong> que está arriba de cada pantalla. Ahí ves todas las opciones. También puedes usar el botón "atrás" de tu celular.</p>${go('inicio','Ir al inicio')}`],
+    ['¿Esto cuesta algo? ¿Tengo que registrarme?','<p>No. Es gratis, no pide cuenta, ni correo, ni contraseña. No tiene anuncios.</p>'],
+    ['¿Dónde se guardan mis datos? ¿Alguien más los puede ver?','<p>Se guardan <strong>solo en este celular o computadora</strong>, dentro del navegador. No se envían a ningún lado y nadie más los ve, ni siquiera quien hizo la página.</p>'],
+    ['Anoté mis deudas en el celular y en la computadora no aparecen.','<p>Es normal: cada aparato guarda sus propios datos. Para pasarlos de uno a otro:</p><ol><li>En el celular, ve a <strong>Copia de mis datos</strong> y toca <strong>Copiar como texto</strong>.</li><li>Mándatelo por WhatsApp o correo.</li><li>En la computadora, abre <strong>Copia de mis datos</strong>, pega el texto en <strong>Recuperar</strong> y confirma.</li></ol>'+go('respaldo','Ir a Copia de mis datos')],
+    ['Perdí todo lo que había anotado. ¿Lo puedo recuperar?','<p>Solo si antes guardaste una copia. Busca un archivo llamado <strong>salgo-de-deudas-copia</strong> en tus descargas, tu correo o WhatsApp, y recupéralo en <strong>Copia de mis datos</strong>.</p><p>Los datos se borran si limpias el historial o los datos del navegador, o si usas una ventana privada o de incógnito. Por eso conviene guardar una copia cada mes.</p>'+go('respaldo','Ir a Copia de mis datos')],
+    ['¿Necesito internet para usarla?','<p>Solo la primera vez que la abres. Después funciona sin internet, sobre todo si la instalas como app. Lo único que necesita conexión es el tipo de cambio automático y el buzón de sugerencias.</p>'],
+    ['¿Cómo la pongo en mi celular como una app?','<p><strong>Android (Chrome):</strong> toca los 3 puntitos ⋮ y elige <strong>Instalar app</strong> o <strong>Agregar a la pantalla principal</strong>.</p><p><strong>iPhone (Safari):</strong> toca el botón Compartir (el cuadrito con la flecha) y elige <strong>Agregar a inicio</strong>.</p>'],
+    ['La letra es muy pequeña o no veo bien los colores.','<p>Arriba de la página tienes <strong>Letra más grande</strong>, <strong>Modo oscuro</strong> y 6 colores para elegir. La página recuerda lo que elijas.</p>'],
+    ['Me equivoqué de país o quiero cambiar la moneda.','<p>Arriba, junto al nombre de tu país, toca <strong>Cambiar</strong>. Tus datos se conservan; solo cambian la moneda y los ejemplos. Si una deuda o meta es en dólares o euros, cámbiala con <strong>Editar</strong> en esa deuda o meta.</p>']]],
+  ['Mis deudas',[
+    ['¿Qué pongo en "Saldo"?',`<p>Lo que debes <strong>hoy</strong>. En tu ${doc} aparece como <em>saldo actual</em> o <em>saldo al corte</em>. No pongas tu límite de crédito: si tu tarjeta es de ${money(rnd(20000*c.f))} pero debes ${money(rnd(3200*c.f))}, el saldo es ${money(rnd(3200*c.f))}.</p>`],
+    ['No sé cuál es la tasa de interés.',`<p>${c.rate}</p><p>Si de verdad no la encuentras, pregúntala en tu banco o tienda. Mientras tanto puedes dejar la deuda con un aproximado y corregirla después con <strong>Editar</strong>.</p>`],
+    ['Mi deuda no cobra intereses (un familiar, meses sin intereses).','<p>Pon <strong>0</strong> en la tasa anual. La página la incluye en tu plan igual.</p>'],
+    ['¿Qué es el "dinero extra"?','<p>Lo que puedes pagar <strong>además de los mínimos</strong> cada mes. Aunque sea poco, adelanta mucho la fecha en que quedas libre. Si no sabes cuánto es, usa <strong>¿Cuánto me sobra al mes?</strong> y te lo calcula.</p>'+go('presupuesto','¿Cuánto me sobra?')],
+    ['¿Avalancha o Bola de nieve? ¿Cuál elijo?','<p><strong>Avalancha</strong> paga primero la deuda con el interés más alto: es la que menos dinero te cuesta.</p><p><strong>Bola de nieve</strong> paga primero la deuda más pequeña: terminas deudas más rápido y eso motiva.</p><p>Si te cuesta mantener el ánimo, elige Bola de nieve. Si quieres ahorrar lo más posible, Avalancha. Lo importante es no rendirse.</p>'],
+    ['Registré un pago por error.','<p>Toca <strong>Historial</strong> en esa deuda y luego <strong>Deshacer</strong>. Se deshace el pago más reciente y el saldo vuelve a como estaba.</p>'],
+    ['El saldo de la página no es igual al de mi banco.',`<p>La página solo resta lo que tú pagas; no suma los intereses que el banco cobra cada mes. De vez en cuando, revisa tu ${doc} y corrige el saldo con <strong>Editar</strong>. Tu historial de pagos no se borra.</p>`],
+    ['Me sale "El pago mínimo no cubre los intereses del mes".','<p>Quiere decir que con ese pago la deuda <strong>no baja</strong>: todo se va en intereses. Necesitas pagar más cada mes o agregar dinero extra. Si tienes varias tarjetas así, revisa si te conviene un préstamo para juntarlas.</p>'+go('consolidar','¿Me conviene un préstamo?')],
+    ['Pago cada quincena, o mi deuda es en dólares.','<p>Al agregar o editar la deuda, cambia <strong>Cada cuánto pagas</strong> a "Cada quincena" y <strong>Moneda de la deuda</strong> a dólares o euros. El plan convierte todo a tu moneda con el tipo de cambio del día.</p>'],
+    ['¿Me llegan avisos cuando se acerca un pago?','<p>Si pones el <strong>Día de pago</strong> en tu deuda, el aviso aparece en el <strong>Inicio</strong> una semana antes. No llegan notificaciones al celular: tienes que abrir la página para verlo.</p>'],
+    ['Escribí mi deuda con mis palabras y la entendió mal.','<p>Antes de crearla, toca <strong>Corregir antes</strong>: los datos pasan al formulario y los cambias. Si ya la creaste, usa <strong>Editar</strong> en la tarjeta de la deuda.</p>'],
+    ['¿Por qué cambió la fecha en que quedo libre?','<p>Se recalcula cada vez que registras un pago, agregas dinero extra o cambias una deuda. Si pagas más de lo planeado, la fecha se adelanta.</p>']]],
+  ['Mis ahorros',[
+    ['¿La página guarda mi dinero?','<p><strong>No.</strong> La página solo lleva la cuenta. Tu dinero sigue donde tú lo tengas: tu banco, tu cooperativa o tu alcancía. Cuando guardes dinero de verdad, toca <strong>Guardar</strong> en tu meta para anotarlo.</p>'],
+    ['Saqué dinero de mi ahorro. ¿Cómo lo anoto?','<p>En tu meta, toca <strong>Retirar</strong> y escribe cuánto sacaste. Si te equivocas, abre el <strong>Historial</strong> y toca <strong>Deshacer</strong>.</p>'],
+    ['¿Qué pongo en "Rendimiento"? No lo sé.','<p>Es el interés que te paga tu cuenta de ahorro al año. Si no lo sabes o guardas el dinero en casa, déjalo vacío.</p>'],
+    ['Terminé de pagar una deuda. ¿Qué hago con ese dinero?','<p>La página te propone pasarlo a una meta de ahorro: así sigues apartando lo mismo, pero ahora para ti. También puedes hacerlo luego con el botón <strong>Ahorrar lo que pagabas</strong> en la deuda liquidada.</p>']]],
+  ['Mi '+W,[
+    [`¿La página cobra o reparte el dinero ${sanG('del','de la')} ${W}?`,`<p>No. Solo te ayuda a llevar la cuenta: quién pagó cada ronda y cuándo cobra cada quien. El dinero se maneja entre ustedes, como siempre.</p>`],
+    ['¿Cómo marco que alguien ya pagó?','<p>En la ronda, toca el nombre de la persona: se pone de color con una ✓. Si te equivocaste, tócalo otra vez. Con las flechas ‹ › ves otras rondas.</p>'],
+    ['Me equivoqué en el orden de las personas.',`<p>Por ahora el orden no se puede cambiar después de guardar. Toca <strong>Quitar</strong> en ${sanG('ese','esa')} ${W} y ${sanG('anótalo','anótala')} de nuevo. Antes de guardar, usa las flechas ↑ ↓ para acomodar el orden.</p>`]]],
+  ['Lo que me deben',[
+    ['¿El mensaje de WhatsApp se envía solo?','<p>No. Al tocar <strong>Recordarle por WhatsApp</strong> se abre WhatsApp con el mensaje ya escrito; tú eliges a la persona y decides si lo envías.</p>'],
+    ['Me pagaron solo una parte.','<p>Toca <strong>Registrar abono</strong> y escribe cuánto te dieron. La página resta y te dice cuánto falta.</p>']]],
+  ['Calculadoras',[
+    ['¿Por qué el "interés al año" sale tan alto en las compras a plazos?','<p>Porque las tiendas reparten el costo en pagos pequeños y no muestran el interés. La página calcula cuánto equivale en interés anual para que lo compares con un préstamo o una tarjeta. Si sale alto, casi siempre conviene ahorrar y comprar de contado.</p>'],
+    ['¿Los resultados son exactos?','<p>Son aproximados. Los bancos calculan con fechas y comisiones exactas que pueden cambiar un poco el resultado. Sirven para decidir, no como un estado de cuenta.</p>']]],
+  ['Copia de mis datos',[
+    ['Toqué "Descargar copia" y no encuentro el archivo.','<p>Busca en la carpeta <strong>Descargas</strong> de tu celular o computadora un archivo llamado <strong>salgo-de-deudas-copia</strong> con la fecha. Si no está, usa <strong>Copiar como texto</strong> y pégalo en un chat contigo mismo o en un correo.</p>'+go('respaldo','Ir a Copia de mis datos')],
+    ['¿Cómo recupero mis datos con la copia?','<p>En <strong>Copia de mis datos</strong>, elige el archivo o pega el texto en <strong>Recuperar</strong> y toca <strong>Recuperar mis datos</strong> dos veces para confirmar. Ojo: reemplaza lo que tengas anotado en ese aparato.</p>']]]
+  ]}
+function renderFaq(){const q=fold($('faq-q').value.trim()),words=q.split(/\s+/).filter(w=>w.length>2);let shown=0;
+  $('faq').innerHTML=faqData().map(([cat,items])=>{const its=items.filter(([qq,a])=>{if(!words.length)return true;const t=fold(qq+' '+a.replace(/<[^>]+>/g,' '));return words.every(w=>t.includes(w))});
+    shown+=its.length;if(!its.length)return '';
+    return `<div class="faq-cat"><h3>${cat}</h3>${its.map(([qq,a])=>`<details${words.length?' open':''}><summary>${qq}</summary><div class="ans">${a}</div></details>`).join('')}</div>`}).join('');
+  $('faq-none').hidden=shown>0}
+$('faq-q').addEventListener('input',renderFaq);
+RENDER.ayuda=renderFaq;
 const BKEY='salgo-de-deudas-letra';
 function setBig(on){document.documentElement.classList.toggle('big',on);$('big-text').setAttribute('aria-pressed',on);
   $('big-text').textContent=on?'Letra normal':'Letra más grande';try{localStorage.setItem(BKEY,on?'1':'0')}catch(e){}}
