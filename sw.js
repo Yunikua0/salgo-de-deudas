@@ -1,6 +1,6 @@
 /* Salgo de Deudas: funciona sin internet.
    La versión la escribe build.py; cambia cada vez que cambia la página. */
-const CACHE = 'salgo-a4d56014d1';
+const CACHE = 'salgo-769d771f3f';
 const CORE = ['./', './index.html', './manifest.webmanifest', './privacidad.html',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 // Servicios que siempre deben ir a internet (tipo de cambio y buzón).

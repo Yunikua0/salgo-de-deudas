@@ -1843,9 +1843,13 @@ EXTRA_SCREENS.emergencia={title:()=>'Mi fondo de emergencia',status:()=>{const g
 function backupText(){return JSON.stringify({app:'salgo-de-deudas',version:1,fecha:new Date().toISOString(),datos:state},null,1)}
 function markBackup(){state.backupAt=new Date().toISOString();save();renderBackupStatus()}
 function renderBackupStatus(){const t=state.backupAt;$('r-status').innerHTML=t?`Tu última copia: <strong>${fmtDay(t)}</strong>.`:'<span class="due warn">Todavía no guardas ninguna copia.</span>'}
+/* Dentro de Claude las descargas pasan por su capacidad "downloads"; fuera de Claude se usa un enlace normal. */
+let claudeDl=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{claudeDl=d}).catch(()=>{})}catch(e){}
 $('r-save').addEventListener('click',()=>{markBackup();const txt=backupText(),name=`salgo-de-deudas-copia-${todayISO()}.json`;
+  const done=()=>{markBackup();$('r-msg').textContent=`Listo. Busca el archivo "${name}" en tus descargas. Si no aparece, usa "Copiar como texto".`};
+  if(claudeDl){claudeDl.save({filename:name,data:new Blob([txt],{type:'application/json'})}).then(done,e=>{$('r-msg').textContent=e&&e.code==='declined'?'No se guardó el archivo. Puedes usar "Copiar como texto".':'Aquí no se pueden descargar archivos. Usa "Copiar como texto".'});return}
   try{const url=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}catch(e){}
-  markBackup();$('r-msg').textContent=`Listo. Busca el archivo "${name}" en tus descargas. Si no aparece, usa "Copiar como texto".`});
+  done()});
 $('r-copy').addEventListener('click',()=>{markBackup();const txt=backupText(),out=$('r-out');out.hidden=false;out.value=txt;
   const ok=()=>{markBackup();$('r-msg').textContent='Copiado. Pégalo en un correo o en un chat contigo mismo para guardarlo.'};
   const fb=()=>{out.focus();out.select();markBackup();$('r-msg').textContent='El texto está seleccionado abajo: cópialo y guárdalo en un correo o chat.'};
