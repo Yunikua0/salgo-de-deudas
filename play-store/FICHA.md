@@ -27,6 +27,18 @@ AHORRA PARA TUS METAS
 • Escribe tu meta con tus palabras: "Quiero juntar 50,000 para un viaje en diciembre".
 • Cuando terminas de pagar una deuda, te ayuda a ahorrar lo que antes pagabas.
 
+CALCULADORAS QUE TE CUIDAN EL BOLSILLO
+• ¿Cuánto me sobra al mes? Anota lo que ganas y gastas, y te dice cómo repartir lo que sobra.
+• ¿Cuánto me cuesta de verdad? Antes de comprar a plazos, te dice cuánto pagas de más y el interés real.
+• ¿Me conviene un préstamo para pagar mis tarjetas? Compara las dos opciones con números claros.
+• Tu fondo de emergencia ideal, según tus gastos.
+
+TAMBIÉN PUEDES
+• Llevar tu san o tanda: quién pagó cada ronda y cuándo te toca cobrar.
+• Anotar el dinero que prestaste, registrar abonos y recordarle a la persona por WhatsApp.
+• Recibir recordatorios cuando se acerca el pago de una deuda.
+• Guardar una copia de tus datos por si cambias de celular.
+
 HECHA PARA LATINOAMÉRICA
 Elige tu país y la app usa tu moneda, los nombres que tu banco le da a las tasas (CAT, TEA, CAE, TNA, E.A.) y ejemplos de tiendas que conoces.
 

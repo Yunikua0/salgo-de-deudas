@@ -7,6 +7,10 @@ Planificador gratuito para salir de deudas y ahorrar, pensado para Latinoaméric
 - Registras cada pago (mensual, quincenal o abono extra) y ves tu historial.
 - Compara los métodos Avalancha y Bola de nieve, y te dice en qué fecha quedas libre.
 - Metas de ahorro con depósitos, retiros, historial y fecha estimada para llegar.
+- Pantalla de inicio "¿Qué quieres hacer?" con recordatorios de pago.
+- ¿Cuánto me sobra al mes? (presupuesto), ¿Cuánto me cuesta de verdad? (compras a plazos),
+  san o tanda, lo que me deben, ¿me conviene un préstamo para pagar mis tarjetas?,
+  fondo de emergencia y copia de seguridad de los datos.
 - Deudas en dólares o euros, con tipo de cambio que se actualiza solo.
 - Sin registro: los datos se guardan solo en el navegador de cada persona.
 - Se puede instalar como app y funciona sin internet.
